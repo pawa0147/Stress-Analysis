@@ -1,0 +1,69 @@
+{
+  "sad_cause": {
+    "type": "sklearn",
+    "name": "StackingEnsemble",
+    "path": "sad_cause_model.joblib",
+    "classes": [
+      "Emotional Turmoil",
+      "Everyday Decision Making",
+      "Family Issues",
+      "Financial Problem",
+      "Health, Fatigue, or Physical Pain",
+      "Other",
+      "School",
+      "Social Relationships",
+      "Work"
+    ],
+    "metrics": {
+      "model": "StackingEnsemble",
+      "type": "sklearn",
+      "accuracy": 0.6958,
+      "top2_accuracy": 0.8553,
+      "macro_f1": 0.6647,
+      "weighted_f1": 0.6928
+    }
+  },
+  "sad_severity": {
+    "type": "sklearn",
+    "name": "Ridge",
+    "path": "sad_severity_model.joblib",
+    "mae": 1.085
+  },
+  "dreaddit_stress": {
+    "type": "sklearn",
+    "name": "StackingEnsemble",
+    "path": "dreaddit_stress_model.joblib",
+    "metrics": {
+      "model": "StackingEnsemble",
+      "type": "sklearn",
+      "accuracy": 0.7664,
+      "high_conf_accuracy": 0.8562,
+      "f1": 0.7878,
+      "roc_auc": 0.8568
+    }
+  },
+  "dreaddit_category": {
+    "type": "sklearn",
+    "name": "CalibratedLinearSVC",
+    "path": "dreaddit_category_model.joblib",
+    "classes": [
+      "almosthomeless",
+      "anxiety",
+      "assistance",
+      "domesticviolence",
+      "food_pantry",
+      "homeless",
+      "ptsd",
+      "relationships",
+      "stress",
+      "survivorsofabuse"
+    ],
+    "metrics": {
+      "model": "CalibratedLinearSVC",
+      "type": "sklearn",
+      "accuracy": 0.5622,
+      "macro_f1": 0.3994,
+      "weighted_f1": 0.535
+    }
+  }
+}

@@ -1,0 +1,194 @@
+from __future__ import annotations
+
+import random
+from typing import Any
+
+RATING_OPTIONS = [
+    {"value": 0, "label": "Did not apply to me at all"},
+    {"value": 1, "label": "Applied to me to some degree, or some of the time"},
+    {"value": 2, "label": "Applied to me to a considerable degree, or a good part of time"},
+    {"value": 3, "label": "Applied to me very much, or most of the time"},
+]
+
+DASS42_ITEMS: list[dict[str, Any]] = [
+    {"id": 1, "subscale": "stress", "text": "I found myself getting upset by quite trivial things"},
+    {"id": 2, "subscale": "anxiety", "text": "I was aware of dryness of my mouth"},
+    {"id": 3, "subscale": "depression", "text": "I couldn't seem to experience any positive feeling at all"},
+    {"id": 4, "subscale": "anxiety", "text": "I experienced breathing difficulty (e.g., excessively rapid breathing, breathlessness in the absence of physical exertion)"},
+    {"id": 5, "subscale": "depression", "text": "I just couldn't seem to get going"},
+    {"id": 6, "subscale": "stress", "text": "I tended to over-react to situations"},
+    {"id": 7, "subscale": "anxiety", "text": "I had a feeling of shakiness (e.g., legs going to give way)"},
+    {"id": 8, "subscale": "stress", "text": "I found it difficult to relax"},
+    {"id": 9, "subscale": "anxiety", "text": "I found myself in situations that made me so anxious I was most relieved when they ended"},
+    {"id": 10, "subscale": "depression", "text": "I felt that I had nothing to look forward to"},
+    {"id": 11, "subscale": "stress", "text": "I found myself getting upset rather easily"},
+    {"id": 12, "subscale": "stress", "text": "I felt that I was using a lot of nervous energy"},
+    {"id": 13, "subscale": "depression", "text": "I felt sad and depressed"},
+    {"id": 14, "subscale": "stress", "text": "I found myself getting impatient when I was delayed in any way (e.g., elevators, traffic lights, being kept waiting)"},
+    {"id": 15, "subscale": "anxiety", "text": "I had a feeling of faintness"},
+    {"id": 16, "subscale": "depression", "text": "I felt that I had lost interest in just about everything"},
+    {"id": 17, "subscale": "depression", "text": "I felt I wasn't worth much as a person"},
+    {"id": 18, "subscale": "stress", "text": "I felt that I was rather touchy"},
+    {"id": 19, "subscale": "anxiety", "text": "I perspired noticeably (e.g., hands sweaty) in the absence of high temperatures or physical exertion"},
+    {"id": 20, "subscale": "anxiety", "text": "I felt scared without any good reason"},
+    {"id": 21, "subscale": "depression", "text": "I felt that life wasn't worthwhile"},
+    {"id": 22, "subscale": "stress", "text": "I found it hard to wind down"},
+    {"id": 23, "subscale": "anxiety", "text": "I had difficulty in swallowing"},
+    {"id": 24, "subscale": "depression", "text": "I couldn't seem to get any enjoyment out of the things I did"},
+    {"id": 25, "subscale": "anxiety", "text": "I was aware of the action of my heart in the absence of physical exertion (e.g., sense of heart rate increase, heart missing a beat)"},
+    {"id": 26, "subscale": "depression", "text": "I felt down-hearted and blue"},
+    {"id": 27, "subscale": "stress", "text": "I found that I was very irritable"},
+    {"id": 28, "subscale": "anxiety", "text": "I felt I was close to panic"},
+    {"id": 29, "subscale": "stress", "text": "I found it hard to calm down after something upset me"},
+    {"id": 30, "subscale": "anxiety", "text": "I feared that I would be \"thrown\" by some trivial but unfamiliar task"},
+    {"id": 31, "subscale": "depression", "text": "I was unable to become enthusiastic about anything"},
+    {"id": 32, "subscale": "stress", "text": "I found it difficult to tolerate interruptions to what I was doing"},
+    {"id": 33, "subscale": "stress", "text": "I was in a state of nervous tension"},
+    {"id": 34, "subscale": "depression", "text": "I felt I was pretty worthless"},
+    {"id": 35, "subscale": "stress", "text": "I was intolerant of anything that kept me from getting on with what I was doing"},
+    {"id": 36, "subscale": "anxiety", "text": "I felt terrified"},
+    {"id": 37, "subscale": "depression", "text": "I could see nothing in the future to be hopeful about"},
+    {"id": 38, "subscale": "depression", "text": "I felt that life was meaningless"},
+    {"id": 39, "subscale": "stress", "text": "I found myself getting agitated"},
+    {"id": 40, "subscale": "anxiety", "text": "I was worried about situations in which I might panic and make a fool of myself"},
+    {"id": 41, "subscale": "anxiety", "text": "I experienced trembling (e.g., in the hands)"},
+    {"id": 42, "subscale": "depression", "text": "I found it difficult to work up the initiative to do things"},
+]
+
+ITEM_MAP: dict[int, dict[str, Any]] = {item["id"]: item for item in DASS42_ITEMS}
+
+FORM_A_IDS: list[int] = [
+    22, 2, 3, 4, 42, 6, 41, 12, 40, 10, 39, 8, 26, 35, 28, 31, 17, 18, 25, 20, 38
+]
+
+FORM_B_IDS: list[int] = [
+    1, 7, 5, 9, 13, 11, 15, 14, 19, 16, 27, 29, 21, 32, 23, 24, 34, 33, 30, 37, 36
+]
+
+SEVERITY_BANDS: dict[str, list[tuple[int, int, str]]] = {
+    "depression": [
+        (0, 9, "Normal"),
+        (10, 13, "Mild"),
+        (14, 20, "Moderate"),
+        (21, 27, "Severe"),
+        (28, 100, "Extremely Severe"),
+    ],
+    "anxiety": [
+        (0, 7, "Normal"),
+        (8, 9, "Mild"),
+        (10, 14, "Moderate"),
+        (15, 19, "Severe"),
+        (20, 100, "Extremely Severe"),
+    ],
+    "stress": [
+        (0, 14, "Normal"),
+        (15, 18, "Mild"),
+        (19, 25, "Moderate"),
+        (26, 33, "Severe"),
+        (34, 100, "Extremely Severe"),
+    ],
+}
+
+
+def classify_severity(subscale: str, score: int) -> str:
+    for low, high, label in SEVERITY_BANDS[subscale]:
+        if low <= score <= high:
+            return label
+    return "Extremely Severe"
+
+
+def select_dass_questions(
+    previous_item_ids: list[int] | None = None,
+    visit_number: int = 1,
+    seed: int | None = None,
+) -> dict[str, Any]:
+    """Select 21 balanced DASS-42 items (7 per subscale) avoiding consecutive repeats."""
+    prev_set = set(previous_item_ids or [])
+    rng = random.Random(seed)
+
+    if not prev_set or visit_number <= 1:
+        selected_ids = list(FORM_A_IDS)
+        form_variant = "Form A (Standard DASS-21)"
+    elif prev_set == set(FORM_A_IDS):
+        selected_ids = list(FORM_B_IDS)
+        form_variant = "Form B (Complementary DASS-42 Split)"
+    elif prev_set == set(FORM_B_IDS) and visit_number == 3:
+        selected_ids = []
+        for subscale in ("depression", "anxiety", "stress"):
+            pool = [item["id"] for item in DASS42_ITEMS if item["subscale"] == subscale]
+            rng.shuffle(pool)
+            selected_ids.extend(pool[:7])
+        rng.shuffle(selected_ids)
+        form_variant = "Rotated Stratified DASS-42 (21-Item)"
+    else:
+        selected_ids = []
+        for subscale in ("depression", "anxiety", "stress"):
+            pool = [item["id"] for item in DASS42_ITEMS if item["subscale"] == subscale]
+            unseen = [i for i in pool if i not in prev_set]
+            seen = [i for i in pool if i in prev_set]
+            rng.shuffle(unseen)
+            rng.shuffle(seen)
+            selected_ids.extend((unseen + seen)[:7])
+        rng.shuffle(selected_ids)
+        form_variant = "Rotated Stratified DASS-42 (21-Item)"
+
+    questions = [ITEM_MAP[item_id] for item_id in selected_ids]
+    return {
+        "form_variant": form_variant,
+        "item_ids": selected_ids,
+        "questions": questions,
+        "rating_options": RATING_OPTIONS,
+        "clinical_note": (
+            "Form A matches the standard DASS-21 item set. Subsequent check-ins rotate across the "
+            "42-item DASS-42 bank (7 items per subscale, doubled by 2) to minimize item-memory bias "
+            "while preserving the standard 0-42 clinical cutoff scale."
+        ),
+    }
+
+
+def score_dass_responses(responses: dict[int | str, int]) -> dict[str, Any]:
+    """Score submitted DASS answers (21 items or full 42 items) on the 0-42 clinical scale."""
+    normalized: dict[int, int] = {}
+    for raw_id, raw_val in responses.items():
+        item_id = int(raw_id)
+        if item_id not in ITEM_MAP:
+            raise ValueError(f"Unknown DASS item id: {item_id}")
+        val = int(raw_val)
+        if val < 0 or val > 3:
+            raise ValueError(f"Invalid rating {val} for item {item_id}; expected 0-3")
+        normalized[item_id] = val
+
+    counts = {"depression": 0, "anxiety": 0, "stress": 0}
+    raw_sums = {"depression": 0, "anxiety": 0, "stress": 0}
+
+    for item_id, val in normalized.items():
+        subscale = ITEM_MAP[item_id]["subscale"]
+        counts[subscale] += 1
+        raw_sums[subscale] += val
+
+    if all(c == 7 for c in counts.values()):
+        multiplier = 2
+    elif all(c == 14 for c in counts.values()):
+        multiplier = 1
+    else:
+        raise ValueError(
+            f"Incomplete DASS submission: expected 7 or 14 items per subscale, got {counts}"
+        )
+
+    scores = {k: raw_sums[k] * multiplier for k in raw_sums}
+    severity = {k: classify_severity(k, scores[k]) for k in scores}
+    overall_severity = max(
+        severity.values(),
+        key=lambda label: ["Normal", "Mild", "Moderate", "Severe", "Extremely Severe"].index(label),
+    )
+
+    return {
+        "item_ids": sorted(normalized.keys()),
+        "raw_scores": raw_sums,
+        "multiplier": multiplier,
+        "depression_score": scores["depression"],
+        "anxiety_score": scores["anxiety"],
+        "stress_score": scores["stress"],
+        "severity": severity,
+        "overall_dass_severity": overall_severity,
+    }

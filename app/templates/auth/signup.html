@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Create Account — StressCheck{% endblock %}
+
+{% block content %}
+<div class="auth-split">
+  <div>
+    <div class="page-kicker">Personal Baseline Setup</div>
+    <h1 class="auth-intro-title">Establish your stress baseline and track change over time.</h1>
+    <p class="auth-intro-sub">
+      Your assessment history is stored privately under your account so returning check-ins automatically rotate questions and surface multi-visit trends.
+    </p>
+
+    <div class="stage-overview-list">
+      <div class="stage-overview-item">
+        <span class="stage-overview-code">STEP-BY-STEP</span>
+        <div>
+          <strong>Low Cognitive Load Flow</strong>
+          <span>Focused 7-question sections with clear progress indicators—no long walls of text.</span>
+        </div>
+      </div>
+      <div class="stage-overview-item">
+        <span class="stage-overview-code">REPORTING</span>
+        <div>
+          <strong>Unified 4-Stage Dossier</strong>
+          <span>Includes subscale severity gauges, stressor breakdown, actionable guidance, and PDF print view.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-card">
+    <h2 class="auth-title">Create account</h2>
+    <p class="auth-sub">Start with Email/Password or Google Sign-In.</p>
+
+    <div id="auth-error" class="alert alert-error hidden"></div>
+    <div id="auth-status" class="auth-status hidden">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="auth-status-text">Creating account...</span>
+    </div>
+
+    {% if not firebase_ready or not web_auth_configured %}
+    <div class="alert alert-warn">
+      <strong>Local Demo Mode Active:</strong> Configure Firebase in <code>.env</code> to enable cloud authentication.
+    </div>
+    {% endif %}
+
+    <form id="signup-form" data-mode="{% if firebase_ready and web_auth_configured %}firebase{% else %}demo{% endif %}">
+      <div class="form-group">
+        <label class="form-label" for="name">Full name</label>
+        <input class="form-control" type="text" id="name" name="name" required placeholder="Alex Rivera">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email address</label>
+        <input class="form-control" type="email" id="email" name="email" required placeholder="name@example.com">
+      </div>
+
+      {% if firebase_ready and web_auth_configured %}
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-control" type="password" id="password" name="password" minlength="6" required placeholder="At least 6 characters">
+      </div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
+        {% if firebase_ready and web_auth_configured %}Create Account{% else %}Start Local Demo Session{% endif %}
+      </button>
+    </form>
+
+    {% if firebase_ready and web_auth_configured %}
+    <div class="divider">or</div>
+    <button type="button" class="btn btn-secondary btn-block" id="google-signin-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+      </svg>
+      Continue with Google
+    </button>
+    {% endif %}
+
+    <p class="small muted" style="margin-top: 18px; text-align: center;">
+      Already have an account? <a href="{{ url_for('auth.login_page') }}">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.FIREBASE_CONFIG = {{ firebase_web_config | tojson }};
+  window.AUTH_PAGE_TYPE = "signup";
+</script>
+{% if firebase_ready and web_auth_configured %}
+<script type="module" src="{{ url_for('static', filename='js/firebase_auth.js') }}"></script>
+{% else %}
+<script src="{{ url_for('static', filename='js/demo_auth.js') }}"></script>
+{% endif %}
+{% endblock %}

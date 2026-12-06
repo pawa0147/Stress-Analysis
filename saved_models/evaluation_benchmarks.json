@@ -1,0 +1,245 @@
+{
+  "sad_cause": {
+    "title": "Stage 2: SAD Stressor Cause (9 Classes)",
+    "dataset": "SAD_v1 Cleaned (6801 rows: 5440 train / 1361 test)",
+    "winner": "StackingEnsemble",
+    "winner_train_accuracy": 0.9551,
+    "winner_test_accuracy": 0.6958,
+    "class_distribution": {
+      "Work": 1335,
+      "Other": 950,
+      "Health, Fatigue, or Physical Pain": 778,
+      "Family Issues": 741,
+      "School": 739,
+      "Emotional Turmoil": 665,
+      "Financial Problem": 631,
+      "Social Relationships": 627,
+      "Everyday Decision Making": 335
+    },
+    "candidates": [
+      {
+        "model": "StackingEnsemble",
+        "type": "Classical ML",
+        "accuracy": 0.6958,
+        "macro_f1": 0.6647,
+        "weighted_f1": 0.6928,
+        "top2_accuracy": 0.8553,
+        "is_winner": true,
+        "notes": "TF-IDF + Psycholinguistic features"
+      },
+      {
+        "model": "VotingEnsemble",
+        "type": "Classical ML",
+        "accuracy": 0.6848,
+        "macro_f1": 0.6583,
+        "weighted_f1": 0.6816,
+        "top2_accuracy": 0.8553,
+        "is_winner": false,
+        "notes": "TF-IDF + Psycholinguistic features"
+      },
+      {
+        "model": "LogisticRegression",
+        "type": "Classical ML",
+        "accuracy": 0.6701,
+        "macro_f1": 0.6526,
+        "weighted_f1": 0.6716,
+        "top2_accuracy": 0.8464,
+        "is_winner": false,
+        "notes": "TF-IDF + Psycholinguistic features"
+      },
+      {
+        "model": "CalibratedLinearSVC",
+        "type": "Classical ML",
+        "accuracy": 0.6804,
+        "macro_f1": 0.6521,
+        "weighted_f1": 0.6775,
+        "top2_accuracy": 0.8428,
+        "is_winner": false,
+        "notes": "TF-IDF + Psycholinguistic features"
+      },
+      {
+        "model": "KerasBiLSTM",
+        "type": "Deep Learning",
+        "accuracy": 0.6187,
+        "macro_f1": 0.5649,
+        "weighted_f1": 0.6151,
+        "top2_accuracy": 0.7708,
+        "is_winner": false,
+        "notes": "Embedding(64) + BiLSTM(48)"
+      }
+    ],
+    "per_class_f1": {
+      "Emotional Turmoil": 0.4215,
+      "Everyday Decision Making": 0.3579,
+      "Family Issues": 0.7667,
+      "Financial Problem": 0.8421,
+      "Health, Fatigue, or Physical Pain": 0.7143,
+      "Other": 0.4869,
+      "School": 0.9067,
+      "Social Relationships": 0.65,
+      "Work": 0.8364
+    }
+  },
+  "sad_severity": {
+    "title": "Stage 2: SAD Stressor Severity (0-10 Scale)",
+    "dataset": "SAD_v1 Cleaned (6801 rows)",
+    "winner": "Ridge",
+    "candidates": [
+      {
+        "model": "Ridge",
+        "train_mae": 0.8512,
+        "test_mae": 1.085,
+        "test_r2": 0.2838,
+        "type": "L2 Regression",
+        "is_winner": true,
+        "notes": "TF-IDF (1-2 grams) + Ridge(alpha=2.0)"
+      },
+      {
+        "model": "LinearSVR",
+        "train_mae": 0.8312,
+        "test_mae": 1.1137,
+        "test_r2": 0.2484,
+        "type": "Margin Regression",
+        "is_winner": false,
+        "notes": "TF-IDF (1-2 grams) + LinearSVR(C=0.5)"
+      }
+    ]
+  },
+  "dreaddit_stress": {
+    "title": "Stage 3A: Dreaddit Binary Stress Detection",
+    "dataset": "Dreaddit Cleaned (2817 train / 715 test)",
+    "winner": "StackingEnsemble",
+    "winner_train_accuracy": 0.9606,
+    "winner_test_accuracy": 0.7664,
+    "winner_high_conf_accuracy": 0.8562,
+    "class_distribution": {
+      "Stressed (1)": 1850,
+      "Not Stressed (0)": 1682
+    },
+    "candidates": [
+      {
+        "model": "StackingEnsemble",
+        "type": "Classical ML",
+        "accuracy": 0.7664,
+        "high_conf_accuracy": 0.8562,
+        "f1": 0.7878,
+        "roc_auc": 0.8568,
+        "is_winner": true,
+        "notes": "TF-IDF + Psycholinguistic features"
+      },
+      {
+        "model": "VotingEnsemble",
+        "type": "Classical ML",
+        "accuracy": 0.7594,
+        "high_conf_accuracy": 0.8539,
+        "f1": 0.785,
+        "roc_auc": 0.8542,
+        "is_winner": false,
+        "notes": "TF-IDF + Psycholinguistic features"
+      },
+      {
+        "model": "LogisticRegression",
+        "type": "Classical ML",
+        "accuracy": 0.7622,
+        "high_conf_accuracy": 0.8472,
+        "f1": 0.7804,
+        "roc_auc": 0.8467,
+        "is_winner": false,
+        "notes": "TF-IDF + Psycholinguistic features"
+      },
+      {
+        "model": "CalibratedLinearSVC",
+        "type": "Classical ML",
+        "accuracy": 0.758,
+        "high_conf_accuracy": 0.836,
+        "f1": 0.7756,
+        "roc_auc": 0.848,
+        "is_winner": false,
+        "notes": "TF-IDF + Psycholinguistic features"
+      },
+      {
+        "model": "KerasBiLSTM",
+        "type": "Deep Learning",
+        "accuracy": 0.7231,
+        "high_conf_accuracy": 0.8,
+        "f1": 0.7415,
+        "roc_auc": 0.7821,
+        "is_winner": false,
+        "notes": "Embedding(64) + BiLSTM(48)"
+      }
+    ],
+    "per_class_f1": {
+      "Not Stressed (0)": 0.7403,
+      "Stressed (1)": 0.7878
+    }
+  },
+  "dreaddit_category": {
+    "title": "Stage 3B: Dreaddit Domain Category (10 Subreddits)",
+    "dataset": "Dreaddit Cleaned (2817 train / 715 test)",
+    "winner": "CalibratedLinearSVC",
+    "winner_train_accuracy": 0.9996,
+    "winner_test_accuracy": 0.5622,
+    "class_distribution": {
+      "ptsd": 706,
+      "relationships": 694,
+      "anxiety": 649,
+      "domesticviolence": 387,
+      "assistance": 355,
+      "survivorsofabuse": 306,
+      "homeless": 220,
+      "almosthomeless": 97,
+      "stress": 75,
+      "food_pantry": 43
+    },
+    "candidates": [
+      {
+        "model": "CalibratedLinearSVC",
+        "type": "Classical ML",
+        "accuracy": 0.5622,
+        "macro_f1": 0.3994,
+        "weighted_f1": 0.535,
+        "is_winner": true,
+        "notes": "TF-IDF + Psycholinguistic features"
+      },
+      {
+        "model": "LogisticRegression",
+        "type": "Classical ML",
+        "accuracy": 0.5469,
+        "macro_f1": 0.4114,
+        "weighted_f1": 0.5301,
+        "is_winner": false,
+        "notes": "TF-IDF + Psycholinguistic features"
+      },
+      {
+        "model": "VotingEnsemble",
+        "type": "Classical ML",
+        "accuracy": 0.551,
+        "macro_f1": 0.3962,
+        "weighted_f1": 0.5224,
+        "is_winner": false,
+        "notes": "TF-IDF + Psycholinguistic features"
+      },
+      {
+        "model": "KerasBiLSTM",
+        "type": "Deep Learning",
+        "accuracy": 0.4741,
+        "macro_f1": 0.2515,
+        "weighted_f1": 0.4156,
+        "is_winner": false,
+        "notes": "Embedding(64) + BiLSTM(48)"
+      }
+    ],
+    "per_class_f1": {
+      "almosthomeless": 0.1,
+      "anxiety": 0.6689,
+      "assistance": 0.5556,
+      "domesticviolence": 0.5362,
+      "food_pantry": 0.2222,
+      "homeless": 0.439,
+      "ptsd": 0.5351,
+      "relationships": 0.6847,
+      "stress": 0.0,
+      "survivorsofabuse": 0.2526
+    }
+  }
+}

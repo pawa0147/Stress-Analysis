@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Model Evaluation &amp; Benchmarks — StressCheck{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <div class="page-kicker">ML &amp; Deep Learning Benchmarks</div>
+      <h1 class="page-title">Model Evaluation &amp; Comparison</h1>
+      <p class="page-subtitle">
+        Side-by-side validation metrics across Classical NLP and Keras Deep Learning models trained in the project notebooks.
+      </p>
+    </div>
+    <a href="{{ url_for('assessment.assessment_page') }}" class="btn btn-primary btn-sm">Run Screening</a>
+  </div>
+
+  {% if not benchmarks %}
+  <div class="card">
+    <h2 class="card-title">Evaluation benchmarks unavailable</h2>
+    <p class="muted">Run the training notebooks to generate <code>saved_models/evaluation_benchmarks.json</code>.</p>
+  </div>
+  {% else %}
+  <!-- Task Selector Tabs -->
+  <div class="eval-tabs" role="tablist" aria-label="Evaluation Tasks">
+    <button type="button" class="eval-tab-btn active" data-task="sad_cause">Stage 2: SAD Cause (9-Class)</button>
+    <button type="button" class="eval-tab-btn" data-task="sad_severity">Stage 2: SAD Severity</button>
+    <button type="button" class="eval-tab-btn" data-task="dreaddit_stress">Stage 3A: Dreaddit Stress</button>
+    <button type="button" class="eval-tab-btn" data-task="dreaddit_category">Stage 3B: Dreaddit Domain</button>
+  </div>
+
+  <!-- Active Task Summary Banner -->
+  <div class="card" style="padding: 16px 22px; margin-bottom: 20px;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+      <div>
+        <div class="small muted" id="task-dataset-label"></div>
+        <h2 class="card-title" id="task-title-label" style="margin-top: 2px;"></h2>
+      </div>
+      <span class="badge badge-winner" id="task-winner-badge"></span>
+    </div>
+  </div>
+
+  <!-- Candidate Model Cards -->
+  <div class="model-cards-grid" id="candidate-cards-row"></div>
+
+  <!-- 2x2 Comparison Charts Grid -->
+  <div class="grid-2" id="charts-grid">
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="chart1-title">Accuracy &amp; F1 Comparison</h3>
+          <p class="small muted" style="margin: 2px 0 0;" id="chart1-sub">Test-set score across candidate models</p>
+        </div>
+        <span class="stage-tag">Comparison</span>
+      </div>
+      <div class="chart-box">
+        <canvas id="eval-bar-chart"></canvas>
+      </div>
+    </section>
+
+    <section class="card" id="chart2-card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="chart2-title">Per-Class F1 Breakdown</h3>
+          <p class="small muted" style="margin: 2px 0 0;" id="chart2-sub">Winning model test F1 by category</p>
+        </div>
+        <span class="stage-tag stage-tag-cobalt">Per-Class</span>
+      </div>
+      <div class="chart-box">
+        <canvas id="eval-perclass-chart"></canvas>
+      </div>
+    </section>
+
+    <section class="card" id="chart3-card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="chart3-title">Dataset Class Distribution</h3>
+          <p class="small muted" style="margin: 2px 0 0;" id="chart3-sub">Sample volume across labels</p>
+        </div>
+        <span class="stage-tag stage-tag-plum">Dataset</span>
+      </div>
+      <div class="chart-box">
+        <canvas id="eval-dist-chart"></canvas>
+      </div>
+    </section>
+
+    <section class="card" id="chart4-card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="chart4-title">Train vs Test Fit</h3>
+          <p class="small muted" style="margin: 2px 0 0;" id="chart4-sub">Deployed model generalization check</p>
+        </div>
+        <span class="stage-tag">Generalization</span>
+      </div>
+      <div class="chart-box">
+        <canvas id="eval-train-test-chart"></canvas>
+      </div>
+    </section>
+  </div>
+
+  <!-- Full-Width Multi-Model Radar Chart -->
+  <section class="card" id="radar-card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Performance Radar (Test Set &middot; Normalized 0–100)</h3>
+        <p class="small muted" style="margin: 2px 0 0;">
+          Multi-metric profile comparing Classical ML ensembles and Keras BiLSTM on identical splits.
+        </p>
+      </div>
+      <span class="stage-tag">Multi-Metric Radar</span>
+    </div>
+    <div class="chart-box-tall">
+      <canvas id="eval-radar-chart"></canvas>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if benchmarks %}
+<script>
+  window.EVAL_BENCHMARKS = {{ benchmarks | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/models_eval.js') }}"></script>
+{% endif %}
+{% endblock %}
