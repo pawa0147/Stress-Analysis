@@ -29,6 +29,11 @@ def index():
     return redirect(url_for("auth.login_page"))
 
 
+@assessment_bp.route("/favicon.ico")
+def favicon():
+    return ("", 204)
+
+
 def _get_user_dass_bundle(uid: str, is_demo: bool) -> tuple[dict, int]:
     fb = current_app.extensions["firebase_service"]
     profile = fb.get_user_profile(uid, is_demo=is_demo)
