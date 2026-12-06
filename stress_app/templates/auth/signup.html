@@ -40,11 +40,12 @@
 
     {% if not firebase_ready or not web_auth_configured %}
     <div class="alert alert-warn">
-      <strong>Local Demo Mode Active:</strong> Configure Firebase in <code>.env</code> to enable cloud authentication.
+      <strong>Firebase Not Configured:</strong> Configure Firebase Web App settings and service account credentials in environment variables to enable registration.
+      {% if firebase_error %}<br><span class="small">{{ firebase_error }}</span>{% endif %}
     </div>
     {% endif %}
 
-    <form id="signup-form" data-mode="{% if firebase_ready and web_auth_configured %}firebase{% else %}demo{% endif %}">
+    <form id="signup-form" data-mode="firebase">
       <div class="form-group">
         <label class="form-label" for="name">Full name</label>
         <input class="form-control" type="text" id="name" name="name" required placeholder="Alex Rivera">
@@ -55,15 +56,13 @@
         <input class="form-control" type="email" id="email" name="email" required placeholder="name@example.com">
       </div>
 
-      {% if firebase_ready and web_auth_configured %}
       <div class="form-group">
         <label class="form-label" for="password">Password</label>
         <input class="form-control" type="password" id="password" name="password" minlength="6" required placeholder="At least 6 characters">
       </div>
-      {% endif %}
 
-      <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
-        {% if firebase_ready and web_auth_configured %}Create Account{% else %}Start Local Demo Session{% endif %}
+      <button type="submit" class="btn btn-primary btn-block" id="submit-btn" {% if not firebase_ready or not web_auth_configured %}disabled{% endif %}>
+        Create Account
       </button>
     </form>
 
@@ -94,7 +93,5 @@
 </script>
 {% if firebase_ready and web_auth_configured %}
 <script type="module" src="{{ url_for('static', filename='js/firebase_auth.js') }}"></script>
-{% else %}
-<script src="{{ url_for('static', filename='js/demo_auth.js') }}"></script>
 {% endif %}
 {% endblock %}

@@ -30,7 +30,7 @@ def _load_evaluation_data() -> tuple[dict, dict]:
 def history_page():
     user = session["user"]
     fb = current_app.extensions["firebase_service"]
-    records = fb.get_user_assessments(user["uid"], is_demo=user.get("is_demo", False))
+    records = fb.get_user_assessments(user["uid"])
     longterm = analyze_longterm_stress(records)
     return render_template(
         "history.html",
@@ -65,7 +65,7 @@ def api_models_evaluation():
 def api_history():
     user = session["user"]
     fb = current_app.extensions["firebase_service"]
-    records = fb.get_user_assessments(user["uid"], is_demo=user.get("is_demo", False))
+    records = fb.get_user_assessments(user["uid"])
     longterm = analyze_longterm_stress(records)
     return jsonify({"ok": True, "longterm": longterm, "assessments": records})
 
@@ -80,6 +80,6 @@ def health():
             "models_ready": text_svc.is_ready,
             "model_error": text_svc.load_error,
             "firebase_ready": fb.firebase_ready,
-            "demo_fallback": fb.demo_fallback,
+            "firebase_error": fb.init_error,
         }
     )

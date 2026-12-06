@@ -34,10 +34,10 @@ def favicon():
     return ("", 204)
 
 
-def _get_user_dass_bundle(uid: str, is_demo: bool) -> tuple[dict, int]:
+def _get_user_dass_bundle(uid: str) -> tuple[dict, int]:
     fb = current_app.extensions["firebase_service"]
-    profile = fb.get_user_profile(uid, is_demo=is_demo)
-    past = fb.get_user_assessments(uid, is_demo=is_demo)
+    profile = fb.get_user_profile(uid)
+    past = fb.get_user_assessments(uid)
     prev_ids = profile.get("last_dass_item_ids") or (
         past[-1].get("dass", {}).get("item_ids", []) if past else []
     )
@@ -52,7 +52,7 @@ def assessment_page():
     user = session["user"]
     fb = current_app.extensions["firebase_service"]
     text_svc = current_app.extensions["text_service"]
-    bundle, visit_number = _get_user_dass_bundle(user["uid"], user.get("is_demo", False))
+    bundle, visit_number = _get_user_dass_bundle(user["uid"])
     return render_template(
         "assessment.html",
         user=user,
@@ -68,7 +68,7 @@ def assessment_page():
 @login_required
 def api_dass_questions():
     user = session["user"]
-    bundle, visit_number = _get_user_dass_bundle(user["uid"], user.get("is_demo", False))
+    bundle, visit_number = _get_user_dass_bundle(user["uid"])
     return jsonify({"ok": True, "visit_number": visit_number, **bundle})
 
 
@@ -77,7 +77,6 @@ def api_dass_questions():
 def api_run_assessment():
     user = session["user"]
     uid = user["uid"]
-    is_demo = user.get("is_demo", False)
 
     payload = request.get_json(silent=True) or {}
     responses = payload.get("responses") or {}
@@ -106,7 +105,7 @@ def api_run_assessment():
     sad_result = parallel_result["sad"]
     dreaddit_result = parallel_result["dreaddit"]
 
-    past_records = fb.get_user_assessments(uid, is_demo=is_demo)
+    past_records = fb.get_user_assessments(uid)
     created_at = datetime.now(timezone.utc).isoformat()
 
     provisional_record = {
@@ -147,7 +146,6 @@ def api_run_assessment():
         uid=uid,
         assessment_record=record_to_save,
         asked_item_ids=dass_result["item_ids"],
-        is_demo=is_demo,
     )
 
     return jsonify(
@@ -168,13 +166,12 @@ def api_run_assessment():
 def view_report(assessment_id: str):
     user = session["user"]
     fb = current_app.extensions["firebase_service"]
-    is_demo = user.get("is_demo", False)
 
-    record = fb.get_assessment_by_id(user["uid"], assessment_id, is_demo=is_demo)
+    record = fb.get_assessment_by_id(user["uid"], assessment_id)
     if not record:
         abort(404)
 
-    all_records = fb.get_user_assessments(user["uid"], is_demo=is_demo)
+    all_records = fb.get_user_assessments(user["uid"])
     target_ts = str(record.get("created_at", ""))
     records_up_to = [r for r in all_records if str(r.get("created_at", "")) <= target_ts]
     if not records_up_to:

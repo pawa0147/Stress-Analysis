@@ -1,50 +1,137 @@
+import base64
+import copy
+import json
 import tempfile
 import unittest
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 from stress_app import create_app
 from stress_app.services.dass_service import FORM_A_IDS, FORM_B_IDS
+from stress_app.services.firebase_service import FirebaseService
+
+
+class _FakeFirebaseService:
+    """In-memory Firebase/Firestore test double for Flask route tests."""
+
+    def __init__(self) -> None:
+        self.firebase_ready = True
+        self.init_error = None
+        self.users: dict[str, dict] = {}
+        self.assessments: dict[str, list[dict]] = {}
+
+    def is_web_auth_configured(self) -> bool:
+        return True
+
+    def verify_id_token(self, id_token: str) -> dict:
+        if id_token != "valid-test-token":
+            raise ValueError("Invalid ID token")
+        return {
+            "uid": "user_test_1",
+            "email": "tester@example.com",
+            "name": "Tester",
+            "provider": "password",
+        }
+
+    def upsert_user_profile(self, user: dict) -> None:
+        uid = user["uid"]
+        existing = self.users.get(uid, {})
+        existing.update(
+            {
+                "email": user.get("email", ""),
+                "display_name": user.get("name", "User"),
+                "auth_provider": user.get("provider", "firebase"),
+            }
+        )
+        existing.setdefault("last_dass_item_ids", [])
+        existing.setdefault("total_assessments", 0)
+        self.users[uid] = existing
+
+    def get_user_profile(self, uid: str) -> dict:
+        return copy.deepcopy(self.users.get(uid, {}))
+
+    def get_user_assessments(self, uid: str) -> list[dict]:
+        return copy.deepcopy(self.assessments.get(uid, []))
+
+    def save_assessment(self, uid: str, assessment_record: dict, asked_item_ids: list[int]) -> str:
+        rec = copy.deepcopy(assessment_record)
+        assessment_id = rec.get("id") or uuid.uuid4().hex[:12]
+        rec["id"] = assessment_id
+        rec["created_at"] = rec.get("created_at") or datetime.now(timezone.utc).isoformat()
+        self.assessments.setdefault(uid, []).append(rec)
+
+        profile = self.users.setdefault(uid, {})
+        profile["last_dass_item_ids"] = list(asked_item_ids)
+        profile["last_assessment_at"] = rec["created_at"]
+        profile["total_assessments"] = len(self.assessments[uid])
+        return assessment_id
+
+    def get_assessment_by_id(self, uid: str, assessment_id: str) -> dict | None:
+        for item in self.assessments.get(uid, []):
+            if item.get("id") == assessment_id:
+                return copy.deepcopy(item)
+        return None
 
 
 class TestFlaskFourStageFlow(unittest.TestCase):
     def setUp(self):
         self.tmp_dir = tempfile.TemporaryDirectory()
-        self.records_file = Path(self.tmp_dir.name) / "test_records.json"
         self.app = create_app(
             {
                 "TESTING": True,
+                "FIREBASE_SERVICE_ACCOUNT_JSON": "",
                 "FIREBASE_CREDENTIALS_PATH": str(Path(self.tmp_dir.name) / "nonexistent.json"),
-                "ENABLE_DEMO_FALLBACK": True,
-                "LOCAL_RECORDS_FILE": str(self.records_file),
+                "FIREBASE_WEB_CONFIG": {
+                    "apiKey": "test-api-key",
+                    "authDomain": "test.firebaseapp.com",
+                    "projectId": "test-project",
+                    "storageBucket": "test.appspot.com",
+                    "messagingSenderId": "123456",
+                    "appId": "1:123456:web:abc",
+                },
             }
         )
+        self.fake_fb = _FakeFirebaseService()
+        self.app.extensions["firebase_service"] = self.fake_fb
         self.client = self.app.test_client()
 
     def tearDown(self):
         self.tmp_dir.cleanup()
 
-    def test_health_and_auth_guards(self):
+    def test_service_account_env_parser_supports_raw_and_base64(self):
+        sample = {"type": "service_account", "project_id": "demo-proj", "private_key": "k\\nline"}
+        raw_str = json.dumps(sample)
+        b64_str = base64.b64encode(raw_str.encode("utf-8")).decode("ascii")
+
+        self.assertEqual(FirebaseService._parse_service_account_env(raw_str), sample)
+        self.assertEqual(FirebaseService._parse_service_account_env(b64_str), sample)
+
+    def test_health_auth_guards_and_no_demo_route(self):
         resp = self.client.get("/health")
         self.assertEqual(resp.status_code, 200)
         data = resp.get_json()
         self.assertEqual(data["status"], "ok")
         self.assertTrue(data["models_ready"])
 
-        unauth_page = self.client.get("/assessment")
-        self.assertEqual(unauth_page.status_code, 302)
+        self.assertEqual(self.client.get("/assessment").status_code, 302)
+        self.assertEqual(self.client.post("/api/assess", json={}).status_code, 401)
+        self.assertEqual(self.client.post("/auth/demo-login", json={"email": "a@b.com"}).status_code, 404)
 
-        unauth_api = self.client.post("/api/assess", json={})
-        self.assertEqual(unauth_api.status_code, 401)
-
-        self.assertEqual(self.client.get("/login").status_code, 200)
-        self.assertEqual(self.client.get("/signup").status_code, 200)
+        login_html = self.client.get("/login").get_data(as_text=True)
+        signup_html = self.client.get("/signup").get_data(as_text=True)
+        self.assertIn("Sign in with Email", login_html)
+        self.assertNotIn("demo_auth", login_html)
+        self.assertIn("Create Account", signup_html)
+        self.assertNotIn("demo_auth", signup_html)
 
     def test_end_to_end_two_visits_question_rotation_and_parallel_inference(self):
-        login_resp = self.client.post(
-            "/auth/demo-login",
-            json={"email": "tester@example.com", "name": "Tester"},
-        )
+        bad_session = self.client.post("/auth/session", json={"idToken": ""})
+        self.assertEqual(bad_session.status_code, 400)
+
+        login_resp = self.client.post("/auth/session", json={"idToken": "valid-test-token"})
         self.assertEqual(login_resp.status_code, 200)
+
         assess_page = self.client.get("/assessment")
         self.assertEqual(assess_page.status_code, 200)
         assess_html = assess_page.get_data(as_text=True)
@@ -72,8 +159,7 @@ class TestFlaskFourStageFlow(unittest.TestCase):
         self.assertEqual(body_1["result"]["parallel_timing"]["execution_mode"], "concurrent_parallel")
         self.assertFalse(body_1["result"]["longterm_snapshot"]["is_returning_user"])
 
-        report_page = self.client.get(body_1["report_url"])
-        self.assertEqual(report_page.status_code, 200)
+        self.assertEqual(self.client.get(body_1["report_url"]).status_code, 200)
 
         q2 = self.client.get("/api/dass-questions").get_json()
         self.assertEqual(q2["visit_number"], 2)

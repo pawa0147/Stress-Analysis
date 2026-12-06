@@ -12,12 +12,9 @@ class Config:
 
     BASE_DIR = BASE_DIR
     SAVED_MODELS_DIR = BASE_DIR / "saved_models"
-    INSTANCE_DIR = Path("/tmp") if os.getenv("VERCEL") else BASE_DIR / "instance"
-    LOCAL_RECORDS_FILE = INSTANCE_DIR / "local_records.json"
 
     FIREBASE_CREDENTIALS_PATH = os.getenv("FIREBASE_CREDENTIALS_PATH", "serviceAccountKey.json")
     FIREBASE_SERVICE_ACCOUNT_JSON = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "")
-    ENABLE_DEMO_FALLBACK = os.getenv("ENABLE_DEMO_FALLBACK", "true").lower() == "true"
 
     FIREBASE_WEB_CONFIG = {
         "apiKey": os.getenv("FIREBASE_API_KEY", ""),

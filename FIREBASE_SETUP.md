@@ -39,13 +39,9 @@ FIREBASE_PROJECT_ID=...
 FIREBASE_STORAGE_BUCKET=...
 FIREBASE_MESSAGING_SENDER_ID=...
 FIREBASE_APP_ID=...
-ENABLE_DEMO_FALLBACK=false
 ```
 
-## 6. Local Demo Mode & Vercel Deployment
-If `serviceAccountKey.json` or Firebase Web keys are not yet configured and `ENABLE_DEMO_FALLBACK=true` is set in `.env`, the app enables a local file-backed session & history store (`instance/local_records.json`) so you can run and test all 4 stages locally until Firebase credentials are added.
-
-For **Vercel deployment**:
-- Add all `FIREBASE_*` variables, `FLASK_SECRET_KEY`, and `ENABLE_DEMO_FALLBACK=false` in Vercel Project Settings -> Environment Variables.
-- Paste the full JSON content of `serviceAccountKey.json` into `FIREBASE_SERVICE_ACCOUNT_JSON`.
-- Add your `.vercel.app` domain under **Firebase Console -> Authentication -> Settings -> Authorized domains**.
+## 6. Vercel Deployment
+1. Place all `FIREBASE_*` variables, `FLASK_SECRET_KEY`, `FLASK_DEBUG=false`, and a Base64-encoded (or single-line JSON) `FIREBASE_SERVICE_ACCOUNT_JSON` into an `.env.vercel` file (kept out of Git via `.gitignore`).
+2. In **Vercel -> Project Settings -> Environment Variables**, use **Import .env** to upload `.env.vercel` directly.
+3. Add your `.vercel.app` domain under **Firebase Console -> Authentication -> Settings -> Authorized domains**.

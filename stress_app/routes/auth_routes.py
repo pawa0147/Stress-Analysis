@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 from functools import wraps
 from typing import Callable
 
@@ -36,7 +35,7 @@ def _auth_context() -> dict:
         "firebase_web_config": current_app.config["FIREBASE_WEB_CONFIG"],
         "firebase_ready": fb.firebase_ready,
         "web_auth_configured": fb.is_web_auth_configured(),
-        "demo_fallback": fb.demo_fallback,
+        "firebase_error": fb.init_error,
     }
 
 
@@ -69,31 +68,6 @@ def create_firebase_session():
         return jsonify({"ok": True, "redirect": url_for("assessment.assessment_page")})
     except Exception as exc:
         return jsonify({"ok": False, "error": f"Token verification failed: {exc}"}), 401
-
-
-@auth_bp.route("/auth/demo-login", methods=["POST"])
-def demo_login():
-    fb = current_app.extensions["firebase_service"]
-    if fb.firebase_ready or not fb.demo_fallback:
-        return jsonify({"ok": False, "error": "Demo login is disabled when Firebase is active."}), 403
-
-    payload = request.get_json(silent=True) or {}
-    email = (payload.get("email") or "").strip().lower()
-    name = (payload.get("name") or "").strip()
-    if not email or "@" not in email:
-        return jsonify({"ok": False, "error": "Enter a valid email address."}), 400
-
-    uid = "demo_" + hashlib.sha256(email.encode("utf-8")).hexdigest()[:16]
-    user = {
-        "uid": uid,
-        "email": email,
-        "name": name or email.split("@")[0],
-        "provider": "local-demo",
-        "is_demo": True,
-    }
-    fb.upsert_user_profile(user)
-    session["user"] = user
-    return jsonify({"ok": True, "redirect": url_for("assessment.assessment_page")})
 
 
 @auth_bp.route("/logout", methods=["GET", "POST"])

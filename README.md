@@ -13,7 +13,7 @@ A Flask + Firebase web application and ML/DL pipeline that performs **4-stage st
    - Trained on cleaned `Dreaddit/dreaddit-train.csv` (`2,817` posts) and evaluated on `Dreaddit/dreaddit-test.csv` (`715` posts) to predict binary stress status (`Stressed` / `Not Stressed`) and domain category (`subreddit`, 10 domains).
    - **Simultaneous Execution:** Stages 2 and 3 run concurrently via `ThreadPoolExecutor` in `stress_app/services/text_inference_service.py`.
 4. **Stage 4 — Returning-User Long-Term Stress (`stress_app/services/longterm_service.py`)**
-   - Loads past assessments from Cloud Firestore (or local demo fallback) to compute trajectories (`Improving` / `Stable` / `Worsening`), score deltas, rolling averages, recurring stressor causes, and chronic stress flags.
+   - Loads past assessments from Cloud Firestore to compute trajectories (`Improving` / `Stable` / `Worsening`), score deltas, rolling averages, recurring stressor causes, and chronic stress flags.
 5. **Final Output Report & Aggregated Score (`stress_app/services/report_service.py`)**
    - Displays each individual stage evaluation followed by the **Aggregated Stress Score (`0–100`)** with weighted stage contributions, tailored recommendations, printable PDF view, and JSON export.
 6. **Model Evaluation & Comparison Dashboard (`/models`)**
@@ -57,7 +57,7 @@ A Flask + Firebase web application and ML/DL pipeline that performs **4-stage st
    ```powershell
    pip install -r requirements-train.txt
    ```
-2. **Configure Firebase (optional for local preview):**
+2. **Configure Firebase (required for Authentication & Firestore):**
    - Follow [FIREBASE_SETUP.md](FIREBASE_SETUP.md) to enable **Email/Password**, **Continue with Google**, and **Cloud Firestore**, then create `.env` from `.env.example` and save your service account JSON as `serviceAccountKey.json`.
 3. **Start the Flask server:**
    ```powershell
@@ -72,9 +72,8 @@ A Flask + Firebase web application and ML/DL pipeline that performs **4-stage st
 ## Deploying on Vercel
 
 1. Ensure `app.py`, `pyproject.toml` (`entrypoint = "app:app"`), `requirements.txt`, `stress_app/`, and `saved_models/` are pushed to GitHub.
-2. In **Vercel Project Settings -> Environment Variables**, add:
-   - `FLASK_SECRET_KEY`
-   - `FIREBASE_SERVICE_ACCOUNT_JSON` (full JSON content of `serviceAccountKey.json`)
+2. In **Vercel Project Settings -> Environment Variables**, click **Import .env** and upload `.env.vercel` (never committed to Git), or add:
+   - `FLASK_SECRET_KEY` and `FLASK_DEBUG=false`
+   - `FIREBASE_SERVICE_ACCOUNT_JSON` (Base64-encoded or single-line JSON of `serviceAccountKey.json`)
    - `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID`
-   - `ENABLE_DEMO_FALLBACK=false`
 3. In **Firebase Console -> Authentication -> Settings -> Authorized domains**, add your deployed `.vercel.app` domain so **Continue with Google** works in production.

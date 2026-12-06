@@ -47,30 +47,24 @@
 
     {% if not firebase_ready or not web_auth_configured %}
     <div class="alert alert-warn">
-      <strong>Local Demo Mode Active:</strong> Configure Firebase in <code>.env</code> and service account JSON to enable cloud Auth &amp; Firestore.
+      <strong>Firebase Not Configured:</strong> Configure Firebase Web App settings and service account credentials in environment variables to enable sign-in.
+      {% if firebase_error %}<br><span class="small">{{ firebase_error }}</span>{% endif %}
     </div>
     {% endif %}
 
-    <form id="login-form" data-mode="{% if firebase_ready and web_auth_configured %}firebase{% else %}demo{% endif %}">
+    <form id="login-form" data-mode="firebase">
       <div class="form-group">
         <label class="form-label" for="email">Email address</label>
         <input class="form-control" type="email" id="email" name="email" required placeholder="name@example.com">
       </div>
 
-      {% if firebase_ready and web_auth_configured %}
       <div class="form-group">
         <label class="form-label" for="password">Password</label>
         <input class="form-control" type="password" id="password" name="password" required placeholder="Enter your password">
       </div>
-      {% else %}
-      <div class="form-group">
-        <label class="form-label" for="name">Display name (optional)</label>
-        <input class="form-control" type="text" id="name" name="name" placeholder="Your name">
-      </div>
-      {% endif %}
 
-      <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
-        {% if firebase_ready and web_auth_configured %}Sign in with Email{% else %}Continue in Local Demo Mode{% endif %}
+      <button type="submit" class="btn btn-primary btn-block" id="submit-btn" {% if not firebase_ready or not web_auth_configured %}disabled{% endif %}>
+        Sign in with Email
       </button>
     </form>
 
@@ -101,7 +95,5 @@
 </script>
 {% if firebase_ready and web_auth_configured %}
 <script type="module" src="{{ url_for('static', filename='js/firebase_auth.js') }}"></script>
-{% else %}
-<script src="{{ url_for('static', filename='js/demo_auth.js') }}"></script>
 {% endif %}
 {% endblock %}

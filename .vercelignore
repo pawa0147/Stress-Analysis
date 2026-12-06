@@ -3,12 +3,16 @@
 venv/
 env/
 .env
+.env.*
 serviceAccountKey.json
 *firebase-adminsdk*.json
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .pytest_cache/
+.vscode/
+.DS_Store
+Thumbs.db
 instance/
 notebooks/
 tests/
