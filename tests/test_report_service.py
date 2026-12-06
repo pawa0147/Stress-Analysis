@@ -1,6 +1,6 @@
 import unittest
 
-from app.services.report_service import build_final_report
+from stress_app.services.report_service import build_final_report
 
 
 class TestReportService(unittest.TestCase):

@@ -26,6 +26,19 @@ class FirebaseService:
         self._init_firebase()
 
     def _init_firebase(self) -> None:
+        raw_json = getattr(self.config, "FIREBASE_SERVICE_ACCOUNT_JSON", "") or ""
+        if raw_json.strip():
+            try:
+                info = json.loads(raw_json)
+                if not firebase_admin._apps:
+                    cred = credentials.Certificate(info)
+                    firebase_admin.initialize_app(cred)
+                self.db = firestore.client()
+                self.firebase_ready = True
+                return
+            except Exception:
+                self.firebase_ready = False
+
         cred_path = Path(self.config.FIREBASE_CREDENTIALS_PATH)
         if not cred_path.is_absolute():
             cred_path = Path(self.config.BASE_DIR) / cred_path

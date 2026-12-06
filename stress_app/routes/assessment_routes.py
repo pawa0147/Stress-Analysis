@@ -14,10 +14,10 @@ from flask import (
     url_for,
 )
 
-from app.routes.auth_routes import login_required
-from app.services.dass_service import score_dass_responses, select_dass_questions
-from app.services.longterm_service import analyze_longterm_stress
-from app.services.report_service import build_final_report
+from stress_app.routes.auth_routes import login_required
+from stress_app.services.dass_service import score_dass_responses, select_dass_questions
+from stress_app.services.longterm_service import analyze_longterm_stress
+from stress_app.services.report_service import build_final_report
 
 assessment_bp = Blueprint("assessment", __name__)
 

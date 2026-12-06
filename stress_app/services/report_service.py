@@ -11,6 +11,7 @@ CAUSE_GUIDANCE = {
     "Social Relationships": "Communicate expectations clearly using 'I' statements, step back briefly from draining interactions, and lean on trusted supportive friends.",
     "Emotional Turmoil": "Use grounding exercises (such as paced breathing or journaling) to separate immediate feelings from long-term facts, and consider talking with a counselor.",
     "Everyday Decision Making": "Reduce decision fatigue by standardizing small daily routines and limiting low-stakes choices to two concrete options.",
+    "No Active Stressor": "No acute stressor detected in your text reflection—maintain the healthy sleep, social, and recovery habits supporting your current state.",
     "Other": "Write down the immediate controllable actions for the next 48 hours and focus energy on one manageable step at a time.",
 }
 
@@ -62,11 +63,12 @@ def build_final_report(
         recommendations.append(CAUSE_GUIDANCE[cause])
 
     domain = dreaddit.get("predicted_category", "")
-    if domain in ("domesticviolence", "survivorsofabuse", "ptsd") or final_risk_level == "Critical":
+    is_text_stressed = bool(dreaddit.get("is_stressed", False))
+    if (is_text_stressed and domain in ("domesticviolence", "survivorsofabuse", "ptsd")) or final_risk_level in ("High", "Critical"):
         recommendations.append(
             "Your responses reflect elevated distress or safety-sensitive themes. Consider reaching out to a qualified mental health professional or a local confidential support helpline."
         )
-    elif domain in ("homeless", "almosthomeless", "food_pantry", "assistance"):
+    elif is_text_stressed and domain in ("homeless", "almosthomeless", "food_pantry", "assistance"):
         recommendations.append(
             "Consider connecting with local community assistance or social support services to ease immediate resource pressures."
         )

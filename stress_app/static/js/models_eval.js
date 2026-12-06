@@ -73,13 +73,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       card.innerHTML = `
         <div>
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-            <div>
-              <div style="font-size:16px; font-weight:600;">${cand.model}</div>
-              <div class="small muted">${cand.type}</div>
-            </div>
+          <div class="model-card-top">
             ${cand.is_winner ? '<span class="badge badge-winner">Active Winner</span>' : '<span class="badge badge-neutral">Candidate</span>'}
+            <span class="small muted">${cand.type}</span>
           </div>
+          <div class="model-card-name">${cand.model}</div>
           <div class="model-kv-list">${metricsRows}</div>
         </div>
         <div class="model-note">${cand.notes}</div>

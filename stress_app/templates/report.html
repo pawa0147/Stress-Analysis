@@ -31,7 +31,7 @@
         <span class="mono">{{ record.created_at[:19].replace("T", " ") }} UTC</span>
       </p>
     </div>
-    <div class="no-print" style="display: flex; flex-wrap: wrap; gap: 8px;">
+    <div class="no-print report-actions">
       <a href="{{ url_for('history.models_page') }}" class="btn btn-secondary btn-sm">Model Benchmarks</a>
       <button type="button" class="btn btn-secondary btn-sm" id="export-json-btn">Export JSON</button>
       <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Print / Save PDF</button>
@@ -132,7 +132,9 @@
         </div>
       </div>
 
-      <div class="small muted" style="font-weight: 600; margin-bottom: 8px;">Top Candidate Causes (%)</div>
+      <div class="small muted" style="font-weight: 600; margin-bottom: 8px;">
+        Top Candidate Causes (%){% if sad.raw_predicted_cause %} &middot; <span style="font-weight: 400;">Raw reference</span>{% endif %}
+      </div>
       <div class="chart-box-sm">
         <canvas id="stage2-cause-prob-chart"></canvas>
       </div>
@@ -169,7 +171,9 @@
         </div>
       </div>
 
-      <div class="small muted" style="font-weight: 600; margin-bottom: 8px;">Top Domain Probabilities (%)</div>
+      <div class="small muted" style="font-weight: 600; margin-bottom: 8px;">
+        Top Domain Probabilities (%){% if dreaddit.raw_predicted_category %} &middot; <span style="font-weight: 400;">Raw reference</span>{% endif %}
+      </div>
       <div class="chart-box-sm">
         <canvas id="stage3-domain-prob-chart"></canvas>
       </div>

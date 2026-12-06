@@ -13,7 +13,7 @@ os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 import joblib
 import numpy as np
 
-from app.services.text_features import clean_text
+from stress_app.services.text_features import NEG_LEX, POS_LEX, clean_text
 
 SUBREDDIT_DISPLAY = {
     "ptsd": "PTSD & Trauma",
@@ -183,6 +183,24 @@ class TextInferenceService:
             dreaddit_future = pool.submit(self.predict_dreaddit, text)
             sad_result = sad_future.result()
             dreaddit_result = dreaddit_future.result()
+
+        tokens = set(re.findall(r"[a-z]+", clean_text(text)))
+        has_pos = bool(tokens & POS_LEX)
+        has_neg = bool(tokens & NEG_LEX)
+        stress_prob = float(dreaddit_result["stress_probability"])
+
+        if not dreaddit_result["is_stressed"] and stress_prob < 35.0 and not has_neg:
+            # Gate SAD/Dreaddit categorical labels when text clearly signals non-stressed/positive content
+            scale_factor = max(0.15, stress_prob / 45.0) if has_pos else max(0.35, stress_prob / 45.0)
+            adjusted_sev = round(min(float(sad_result["estimated_severity"]), float(sad_result["estimated_severity"]) * scale_factor), 2)
+            sad_result["raw_predicted_cause"] = sad_result["predicted_cause"]
+            sad_result["predicted_cause"] = "No Active Stressor"
+            sad_result["cause_confidence"] = round(100.0 - stress_prob, 1)
+            sad_result["estimated_severity"] = adjusted_sev
+            sad_result["severity_band"] = "Low"
+            dreaddit_result["raw_predicted_category"] = dreaddit_result["predicted_category"]
+            dreaddit_result["category_display"] = "Non-Stress / Positive"
+            dreaddit_result["category_confidence"] = round(100.0 - stress_prob, 1)
 
         return {
             "sad": sad_result,

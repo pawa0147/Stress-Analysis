@@ -99,17 +99,17 @@
         <tbody>
           {% for rec in records %}
           <tr>
-            <td class="mono small">{{ rec.created_at[:16].replace("T", " ") }}</td>
-            <td class="small muted">{{ rec.dass.form_variant }}</td>
-            <td class="mono">
+            <td class="mono small" data-label="Date (UTC)">{{ rec.created_at[:16].replace("T", " ") }}</td>
+            <td class="small muted" data-label="DASS Form">{{ rec.dass.form_variant }}</td>
+            <td class="mono" data-label="S / A / D Scores">
               {{ rec.dass.stress_score }} / {{ rec.dass.anxiety_score }} / {{ rec.dass.depression_score }}
             </td>
-            <td>{{ rec.sad.predicted_cause }} (<span class="mono">{{ rec.sad.estimated_severity }}/10</span>)</td>
-            <td>{{ rec.dreaddit.stress_status }} &middot; {{ rec.dreaddit.category_display }}</td>
-            <td>
+            <td data-label="SAD Cause">{{ rec.sad.predicted_cause }} (<span class="mono">{{ rec.sad.estimated_severity }}/10</span>)</td>
+            <td data-label="Dreaddit">{{ rec.dreaddit.stress_status }} &middot; {{ rec.dreaddit.category_display }}</td>
+            <td data-label="Final Risk">
               <span class="badge badge-{{ rec.final_risk_level | lower }}">{{ rec.final_risk_level }}</span>
             </td>
-            <td>
+            <td data-label="Report">
               <a href="{{ url_for('assessment.view_report', assessment_id=rec.id) }}" class="btn btn-secondary btn-sm">
                 View Report
               </a>

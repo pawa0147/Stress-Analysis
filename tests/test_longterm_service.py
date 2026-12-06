@@ -1,6 +1,6 @@
 import unittest
 
-from app.services.longterm_service import analyze_longterm_stress
+from stress_app.services.longterm_service import analyze_longterm_stress
 
 
 class TestLongTermService(unittest.TestCase):

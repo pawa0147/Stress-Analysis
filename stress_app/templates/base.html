@@ -42,14 +42,66 @@
         </span>
         <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary btn-sm">Sign out</a>
       </div>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        id="mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
       {% endif %}
     </div>
+
+    {% if session.get('user') %}
+    <div class="mobile-nav-drawer hidden" id="mobile-nav-drawer">
+      <div class="mobile-nav-links">
+        <a href="{{ url_for('assessment.assessment_page') }}"
+           class="mobile-nav-link {% if request.endpoint == 'assessment.assessment_page' %}active{% endif %}">
+          New Assessment
+        </a>
+        <a href="{{ url_for('history.history_page') }}"
+           class="mobile-nav-link {% if request.endpoint == 'history.history_page' %}active{% endif %}">
+          History &amp; Trends
+        </a>
+        <a href="{{ url_for('history.models_page') }}"
+           class="mobile-nav-link {% if request.endpoint == 'history.models_page' %}active{% endif %}">
+          Model Evaluation
+        </a>
+      </div>
+      <div class="mobile-nav-footer">
+        <span class="user-chip" style="max-width: 100%;">
+          <span class="user-avatar">{{ display_lbl[0] | upper }}</span>
+          <span class="user-email">{{ session['user']['email'] }}</span>
+        </span>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary btn-sm">Sign out</a>
+      </div>
+    </div>
+    {% endif %}
   </header>
 
   <main>
     {% block content %}{% endblock %}
   </main>
 
+  <script>
+    (function () {
+      const btn = document.getElementById("mobile-menu-btn");
+      const drawer = document.getElementById("mobile-nav-drawer");
+      if (!btn || !drawer) return;
+      btn.addEventListener("click", () => {
+        const isHidden = drawer.classList.toggle("hidden");
+        btn.setAttribute("aria-expanded", String(!isHidden));
+      });
+    })();
+  </script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

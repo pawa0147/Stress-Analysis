@@ -1,6 +1,6 @@
 import unittest
 
-from app.services.dass_service import (
+from stress_app.services.dass_service import (
     FORM_A_IDS,
     FORM_B_IDS,
     ITEM_MAP,

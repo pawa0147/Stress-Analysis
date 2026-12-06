@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from app import create_app
-from app.services.dass_service import FORM_A_IDS, FORM_B_IDS
+from stress_app import create_app
+from stress_app.services.dass_service import FORM_A_IDS, FORM_B_IDS
 
 
 class TestFlaskFourStageFlow(unittest.TestCase):
@@ -51,6 +51,7 @@ class TestFlaskFourStageFlow(unittest.TestCase):
         self.assertIn('data-step="0"', assess_html)
         self.assertIn('data-step="3"', assess_html)
         self.assertIn('id="processing-overlay"', assess_html)
+        self.assertIn('id="mobile-nav-drawer"', assess_html)
 
         q1 = self.client.get("/api/dass-questions").get_json()
         self.assertEqual(q1["visit_number"], 1)
@@ -114,8 +115,24 @@ class TestFlaskFourStageFlow(unittest.TestCase):
 
         hist_page = self.client.get("/history")
         self.assertEqual(hist_page.status_code, 200)
+        self.assertIn('data-label="Final Risk"', hist_page.get_data(as_text=True))
         hist_api = self.client.get("/api/history").get_json()
         self.assertEqual(len(hist_api["assessments"]), 2)
+
+        happy_res = self.client.post(
+            "/api/assess",
+            json={
+                "responses": {str(item_id): 0 for item_id in self.client.get("/api/dass-questions").get_json()["item_ids"]},
+                "text": "I am happy",
+                "form_variant": "Rotated",
+            },
+        )
+        self.assertEqual(happy_res.status_code, 200)
+        happy_data = happy_res.get_json()["result"]
+        self.assertFalse(happy_data["dreaddit"]["is_stressed"])
+        self.assertEqual(happy_data["sad"]["predicted_cause"], "No Active Stressor")
+        self.assertLess(happy_data["final_report"]["composite_risk_score"], 15.0)
+        self.assertEqual(happy_data["final_risk_level"], "Low")
         self.assertEqual(self.client.get("/logout").status_code, 302)
 
 

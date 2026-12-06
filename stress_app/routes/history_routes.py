@@ -5,8 +5,8 @@ from pathlib import Path
 
 from flask import Blueprint, current_app, jsonify, render_template, session
 
-from app.routes.auth_routes import login_required
-from app.services.longterm_service import analyze_longterm_stress
+from stress_app.routes.auth_routes import login_required
+from stress_app.services.longterm_service import analyze_longterm_stress
 
 history_bp = Blueprint("history", __name__)
 

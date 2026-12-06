@@ -60,10 +60,10 @@
       {
         "model": "KerasBiLSTM",
         "type": "Deep Learning",
-        "accuracy": 0.6187,
-        "macro_f1": 0.5649,
-        "weighted_f1": 0.6151,
-        "top2_accuracy": 0.7708,
+        "accuracy": 0.6231,
+        "macro_f1": 0.5552,
+        "weighted_f1": 0.6073,
+        "top2_accuracy": 0.784,
         "is_winner": false,
         "notes": "Embedding(64) + BiLSTM(48)"
       }
@@ -160,10 +160,10 @@
       {
         "model": "KerasBiLSTM",
         "type": "Deep Learning",
-        "accuracy": 0.7231,
-        "high_conf_accuracy": 0.8,
-        "f1": 0.7415,
-        "roc_auc": 0.7821,
+        "accuracy": 0.6867,
+        "high_conf_accuracy": 0.7326,
+        "f1": 0.6151,
+        "roc_auc": 0.8022,
         "is_winner": false,
         "notes": "Embedding(64) + BiLSTM(48)"
       }
@@ -222,9 +222,9 @@
       {
         "model": "KerasBiLSTM",
         "type": "Deep Learning",
-        "accuracy": 0.4741,
-        "macro_f1": 0.2515,
-        "weighted_f1": 0.4156,
+        "accuracy": 0.414,
+        "macro_f1": 0.2329,
+        "weighted_f1": 0.3741,
         "is_winner": false,
         "notes": "Embedding(64) + BiLSTM(48)"
       }

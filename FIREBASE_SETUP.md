@@ -42,5 +42,10 @@ FIREBASE_APP_ID=...
 ENABLE_DEMO_FALLBACK=false
 ```
 
-## 6. Local Demo Mode (Before Adding Firebase Credentials)
+## 6. Local Demo Mode & Vercel Deployment
 If `serviceAccountKey.json` or Firebase Web keys are not yet configured and `ENABLE_DEMO_FALLBACK=true` is set in `.env`, the app enables a local file-backed session & history store (`instance/local_records.json`) so you can run and test all 4 stages locally until Firebase credentials are added.
+
+For **Vercel deployment**:
+- Add all `FIREBASE_*` variables, `FLASK_SECRET_KEY`, and `ENABLE_DEMO_FALLBACK=false` in Vercel Project Settings -> Environment Variables.
+- Paste the full JSON content of `serviceAccountKey.json` into `FIREBASE_SERVICE_ACCOUNT_JSON`.
+- Add your `.vercel.app` domain under **Firebase Console -> Authentication -> Settings -> Authorized domains**.
