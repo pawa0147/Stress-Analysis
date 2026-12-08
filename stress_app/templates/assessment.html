@@ -1,188 +1,225 @@
 {% extends "base.html" %}
-{% block title %}Stress Screening Check-in — StressCheck{% endblock %}
+{% block title %}New Check-in — MindCare{% endblock %}
 
 {% block content %}
-<div class="page-wrap page-wrap-narrow">
-  <div class="page-header">
-    <div>
-      <div class="page-kicker">
-        {% if visit_number > 1 %}Returning User Check-in{% else %}Baseline Check-in{% endif %}
-      </div>
-      <h1 class="page-title">Guided Stress Screening</h1>
-      <p class="page-subtitle">
-        Session <span class="mono">#{{ visit_number }}</span> &middot; {{ dass_bundle.form_variant }}
-      </p>
-    </div>
-    <div>
-      <span class="stage-tag">4-Stage Pipeline</span>
-    </div>
-  </div>
+<div class="checkin-shell">
+  <!-- Left Dark Teal Sidebar (Desktop) -->
+  <aside class="checkin-sidebar">
+    <div class="checkin-sidebar-title">4-Stage Check-in</div>
+    <div class="checkin-sidebar-sub">Session #{{ visit_number }} &middot; {{ dass_bundle.form_variant }}</div>
 
-  {% if not models_ready %}
-  <div class="alert alert-error">
-    <strong>ML Models Unavailable:</strong> {{ model_error }}
-  </div>
-  {% endif %}
-
-  <div class="wizard-progress-card">
-    <div class="wizard-rail">
-      <div class="wizard-tab active" data-step-tab="0">
-        <span>1. DASS (1–7)</span>
-        <span class="mono small" data-part-count="0">0/7</span>
-      </div>
-      <div class="wizard-tab" data-step-tab="1">
-        <span>2. DASS (8–14)</span>
-        <span class="mono small" data-part-count="1">0/7</span>
-      </div>
-      <div class="wizard-tab" data-step-tab="2">
-        <span>3. DASS (15–21)</span>
-        <span class="mono small" data-part-count="2">0/7</span>
-      </div>
-      <div class="wizard-tab" data-step-tab="3">
-        <span>4. Context Text</span>
-        <span class="mono small" id="context-tab-status">Pending</span>
-      </div>
-    </div>
-    <div class="progress-bar-wrap">
-      <div class="progress-track">
-        <div class="progress-fill" id="overall-progress-fill"></div>
-      </div>
-      <span class="mono small muted" id="dass-progress">0 / {{ dass_bundle.questions | length }} answered</span>
-    </div>
-  </div>
-
-  <div id="form-error" class="alert alert-error hidden"></div>
-
-  <form id="assessment-form" data-form-variant="{{ dass_bundle.form_variant }}" novalidate>
-    {% set short_labels = ["Not at all", "Some degree", "Considerable", "Very much"] %}
-
-    {% for group_idx in range(3) %}
-    {% set start_idx = group_idx * 7 %}
-    {% set end_idx = start_idx + 7 %}
-    {% set chunk = dass_bundle.questions[start_idx:end_idx] %}
-    <section class="card wizard-step {% if group_idx != 0 %}hidden{% endif %}" data-step="{{ group_idx }}">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Stage 1: DASS Questionnaire — Part {{ group_idx + 1 }} of 3</h2>
-          <p class="small muted" style="margin: 3px 0 0;">
-            Rate how much each statement applied to you <strong>over the past week</strong> (Questions {{ start_idx + 1 }}–{{ end_idx }}).
-          </p>
+    <div class="checkin-side-steps">
+      <div class="checkin-side-step active" data-step-tab="0">
+        <span class="checkin-side-circle" data-side-circle="0">1</span>
+        <div style="flex: 1;">
+          <div class="checkin-side-label">Part 1 &middot; Questions 1–7</div>
+          <div class="checkin-side-bar"><i data-side-bar="0"></i></div>
+          <div class="checkin-side-sub" data-part-count="0">0 of 7</div>
         </div>
-        <span class="stage-tag">Stage 1</span>
       </div>
 
-      {% if group_idx == 0 %}
-      <div class="alert alert-info small">
-        {{ dass_bundle.clinical_note }}
+      <div class="checkin-side-step" data-step-tab="1">
+        <span class="checkin-side-circle" data-side-circle="1">2</span>
+        <div style="flex: 1;">
+          <div class="checkin-side-label">Part 2 &middot; Questions 8–14</div>
+          <div class="checkin-side-bar"><i data-side-bar="1"></i></div>
+          <div class="checkin-side-sub" data-part-count="1">0 of 7</div>
+        </div>
       </div>
-      {% endif %}
 
-      <div class="scale-legend">
-        {% for opt in dass_bundle.rating_options %}
-        <div><strong>{{ opt.value }}</strong> — {{ opt.label }}</div>
+      <div class="checkin-side-step" data-step-tab="2">
+        <span class="checkin-side-circle" data-side-circle="2">3</span>
+        <div style="flex: 1;">
+          <div class="checkin-side-label">Part 3 &middot; Questions 15–21</div>
+          <div class="checkin-side-bar"><i data-side-bar="2"></i></div>
+          <div class="checkin-side-sub" data-part-count="2">0 of 7</div>
+        </div>
+      </div>
+
+      <div class="checkin-side-step" data-step-tab="3">
+        <span class="checkin-side-circle" data-side-circle="3">4</span>
+        <div style="flex: 1;">
+          <div class="checkin-side-label">Written reflection</div>
+          <div class="checkin-side-bar"><i data-side-bar="3"></i></div>
+          <div class="checkin-side-sub" id="context-tab-status">Pending</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Check-in Workspace -->
+  <div class="checkin-main">
+    {% if not models_ready %}
+    <div class="alert alert-error">
+      <strong>ML Models Unavailable:</strong> {{ model_error }}
+    </div>
+    {% endif %}
+
+    <!-- Mobile Compact Progress Bar -->
+    <div class="checkin-mobile-progress">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="small muted">Session #{{ visit_number }}</span>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span class="mono small muted" id="mobile-test-timer" title="Elapsed time">00:00</span>
+          <span class="small muted" id="mobile-total-answered">0 of {{ dass_bundle.questions | length }}</span>
+        </div>
+      </div>
+      <div class="checkin-mobile-bars">
+        <div class="checkin-mobile-bar-item active" data-mob-step="0">
+          <div class="checkin-mobile-bar-track"><i data-mob-bar="0"></i></div>
+          <div class="checkin-mobile-bar-label">Part 1</div>
+        </div>
+        <div class="checkin-mobile-bar-item" data-mob-step="1">
+          <div class="checkin-mobile-bar-track"><i data-mob-bar="1"></i></div>
+          <div class="checkin-mobile-bar-label">Part 2</div>
+        </div>
+        <div class="checkin-mobile-bar-item" data-mob-step="2">
+          <div class="checkin-mobile-bar-track"><i data-mob-bar="2"></i></div>
+          <div class="checkin-mobile-bar-label">Part 3</div>
+        </div>
+        <div class="checkin-mobile-bar-item" data-mob-step="3">
+          <div class="checkin-mobile-bar-track"><i data-mob-bar="3"></i></div>
+          <div class="checkin-mobile-bar-label">Context</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="form-error" class="alert alert-error hidden"></div>
+
+    <form id="assessment-form" data-form-variant="{{ dass_bundle.form_variant }}" novalidate style="display: flex; flex-direction: column; flex: 1;">
+      <!-- Hidden backing radio inputs for all 21 DASS questions -->
+      <div class="hidden" aria-hidden="true">
+        {% for q in dass_bundle.questions %}
+        <div class="question-card" data-item-id="{{ q.id }}" data-index="{{ loop.index0 }}" data-part="{{ loop.index0 // 7 }}" data-text="{{ q.text }}">
+          {% for opt in dass_bundle.rating_options %}
+          <input type="radio" name="dass_{{ q.id }}" value="{{ opt.value }}">
+          {% endfor %}
+        </div>
         {% endfor %}
       </div>
 
-      {% for q in chunk %}
-      {% set q_num = start_idx + loop.index %}
-      <div class="question-card" data-item-id="{{ q.id }}" data-part="{{ group_idx }}">
-        <div class="question-text">
-          <span class="question-num">Q{{ "%02d"|format(q_num) }}</span>
-          {{ q.text }}
+      <!-- Parts 1-3 Marker Elements (keeps data-step="0..2" for compatibility) -->
+      <div class="wizard-step hidden" data-step="0"></div>
+      <div class="wizard-step hidden" data-step="1"></div>
+      <div class="wizard-step hidden" data-step="2"></div>
+
+      <!-- Active Single-Question View (Steps 0-2) -->
+      <div id="dass-active-view" style="display: flex; flex-direction: column; flex: 1;">
+        <div class="checkin-top-meta">
+          <span id="part-q-meta">Part 1 of 3 &middot; Question 1 of 7</span>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span id="dass-progress">0 of {{ dass_bundle.questions | length }} answered</span>
+            <span class="p mono" id="test-timer" style="font-size: 12px; padding: 3px 10px;" title="Time elapsed">00:00</span>
+          </div>
         </div>
-        <div class="rating-options-wide" role="radiogroup" aria-label="Question {{ q_num }}">
-          {% for opt in dass_bundle.rating_options %}
-          <label class="rating-pill" title="{{ opt.label }}">
-            <input type="radio" name="dass_{{ q.id }}" value="{{ opt.value }}">
-            <span>
-              <strong>{{ opt.value }}</strong>
-              <small>{{ short_labels[opt.value] }}</small>
-            </span>
-          </label>
+
+        <div class="checkin-segs" id="part-segments">
+          {% for _ in range(7) %}
+          <i class="checkin-seg"></i>
           {% endfor %}
         </div>
-      </div>
-      {% endfor %}
 
-      <div class="wizard-footer">
-        <div>
-          {% if group_idx > 0 %}
-          <button type="button" class="btn btn-secondary prev-step-btn" data-prev="{{ group_idx - 1 }}">
-            &larr; Back to Part {{ group_idx }}
-          </button>
-          {% else %}
-          <span class="small muted">7 statements on this screen</span>
-          {% endif %}
+        <div id="question-stage" class="checkin-q-stage">
+          <h1 class="checkin-q-title" id="current-q-text"></h1>
+          <p class="checkin-q-sub">How much did this apply to you over the past week?</p>
+
+          <div class="checkin-options-grid" id="rating-options-grid" role="radiogroup" aria-label="Question rating">
+            {% set short_labels = ["Not at all", "Some degree", "Considerable", "Very much"] %}
+            {% for opt in dass_bundle.rating_options %}
+            <button type="button" class="checkin-opt-btn" data-val="{{ opt.value }}">
+              <span class="checkin-opt-num">{{ opt.value }}</span>
+              <span class="checkin-opt-label">{{ short_labels[opt.value] }}</span>
+            </button>
+            {% endfor %}
+          </div>
         </div>
-        <button type="button" class="btn btn-primary next-step-btn" data-current="{{ group_idx }}" data-next="{{ group_idx + 1 }}">
-          {% if group_idx < 2 %}
-          Continue to Part {{ group_idx + 2 }} &rarr;
-          {% else %}
-          Continue to Stress Context &rarr;
-          {% endif %}
-        </button>
-      </div>
-    </section>
-    {% endfor %}
 
-    <!-- Step 4: Shared text input for parallel Stage 2 + Stage 3 -->
-    <section class="card wizard-step hidden" data-step="3">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Stages 2 &amp; 3: Stress Context &amp; Reflection</h2>
-          <p class="small muted" style="margin: 3px 0 0;">
-            Your response is analyzed <strong>simultaneously</strong> by Stage 2 (SAD cause &amp; severity) and Stage 3 (Dreaddit stress status &amp; domain).
+        <div class="checkin-footer">
+          <div>
+            <a href="{{ url_for('assessment.intro_page') }}" id="q-back-intro" class="checkin-back-link">Back</a>
+            <button type="button" id="q-back-btn" class="checkin-back-link hidden">Back</button>
+          </div>
+
+          <div class="checkin-footer-actions">
+            <span class="small muted" id="answer-hint">Answer to continue.</span>
+            <div id="q-wait-pill" class="checkin-wait-pill">Select an option</div>
+            <button type="button" id="q-next-btn" class="btn btn-primary hidden" style="padding: 0 32px; height: 50px;">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part Complete Transition Flash -->
+      <div id="part-flash-view" class="checkin-flash hidden">
+        <div class="checkin-flash-icon">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+          </svg>
+        </div>
+        <h1 style="font-size: clamp(28px, 4vw, 38px); margin-top: 24px;" id="flash-title">Part 1 complete</h1>
+        <p class="muted" style="font-size: 17px; margin: 10px 0 24px;" id="flash-sub">Taking you to Part 2 of 3</p>
+        <div class="b" style="width: 240px;">
+          <i id="flash-bar" style="width: 0%; transition: width 1s linear;"></i>
+        </div>
+      </div>
+
+      <!-- Step 4: Written Reflection (DesktopContext.dc.html) -->
+      <section class="wizard-step hidden" data-step="3" id="context-view" style="flex: 1; display: flex; flex-direction: column;">
+        <div class="checkin-context-wrap">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <span class="stage-tag stage-tag-slate">Context</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="small muted">Step 4 of 4</span>
+              <span class="p mono" id="context-test-timer" style="font-size: 12px; padding: 3px 10px;" title="Time elapsed">00:00</span>
+            </div>
+          </div>
+
+          <h1 style="font-size: clamp(28px, 4vw, 40px); line-height: 1.1;">What has been on your mind lately?</h1>
+          <p class="muted" style="font-size: 17px; margin: 12px 0 20px;">
+            A few sentences are enough. Analyzed simultaneously for stressor cause and domain.
           </p>
+
+          <div class="prompt-cues">
+            <span class="cue-tag">Work or study pressure</span>
+            <span class="cue-tag">Financial worries</span>
+            <span class="cue-tag">Family or relationships</span>
+            <span class="cue-tag">Sleep, fatigue &amp; mood</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="stress-text">Your reflection</label>
+            <textarea
+              class="form-control"
+              id="stress-text"
+              name="text"
+              placeholder="I have been feeling..."
+            ></textarea>
+            <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+              <span class="small muted">Minimum 10 characters &middot; Private to your account</span>
+              <span class="mono small muted" id="char-count">0 characters</span>
+            </div>
+          </div>
+
+          <div class="wizard-footer" style="border-top: 0; padding-top: 8px;">
+            <button type="button" class="btn btn-secondary" id="context-back-btn">
+              &larr; Back
+            </button>
+            <button type="submit" class="btn btn-primary" id="run-btn" {% if not models_ready %}disabled{% endif %}>
+              Analyze and see report
+            </button>
+          </div>
         </div>
-        <span class="stage-tag stage-tag-slate">Parallel NLP</span>
-      </div>
-
-      <div class="prompt-cues">
-        <span class="cue-tag">Work or study pressure</span>
-        <span class="cue-tag">Financial worries</span>
-        <span class="cue-tag">Family or relationships</span>
-        <span class="cue-tag">Sleep, fatigue &amp; mood</span>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="stress-text">
-          In a few sentences, describe what has been causing stress or how you have been feeling recently
-        </label>
-        <textarea
-          class="form-control"
-          id="stress-text"
-          name="text"
-          placeholder="Example: Deadlines at work have been piling up all week and I barely slept last night worrying about my project review and monthly bills..."
-        ></textarea>
-        <div style="display: flex; justify-content: space-between; margin-top: 6px;">
-          <span class="small muted">Minimum 10 characters for reliable text analysis</span>
-          <span class="mono small muted" id="char-count">0 characters</span>
-        </div>
-      </div>
-
-      <div class="alert alert-info small">
-        <strong>Stage 4 Longitudinal Check:</strong> After parallel text analysis finishes, the system will compare this check-in against your saved history in Cloud Firestore to build your final report.
-      </div>
-
-      <div class="wizard-footer">
-        <button type="button" class="btn btn-secondary prev-step-btn" data-prev="2">
-          &larr; Back to Part 3
-        </button>
-        <button type="submit" class="btn btn-primary" id="run-btn" {% if not models_ready %}disabled{% endif %}>
-          Analyze &amp; Generate Final Report
-        </button>
-      </div>
-    </section>
-  </form>
+      </section>
+    </form>
+  </div>
 </div>
 
-<!-- Multi-stage processing overlay -->
+<!-- Multi-stage processing overlay (DesktopAnalyzing.dc.html) -->
 <div id="processing-overlay" class="processing-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="proc-title">
   <div class="processing-card">
     <div class="processing-head">
       <span class="spinner spinner-lg" aria-hidden="true"></span>
       <div>
-        <h2 class="processing-title" id="proc-title">Generating Your 4-Stage Report</h2>
+        <h2 class="processing-title" id="proc-title">Reading your reflection</h2>
         <p class="processing-sub" id="proc-live-text">Initializing screening pipeline...</p>
       </div>
     </div>
@@ -190,19 +227,19 @@
     <div class="pipeline-steps">
       <div class="pipeline-step" id="pipe-step-1">
         <span class="pipeline-dot">1</span>
-        <span>Stage 1: Calculating DASS Depression, Anxiety &amp; Stress scores</span>
+        <span>Calculating DASS Depression, Anxiety &amp; Stress scores</span>
       </div>
       <div class="pipeline-step" id="pipe-step-2">
         <span class="pipeline-dot">2</span>
-        <span>Stages 2 &amp; 3: Running SAD &amp; Dreaddit text models in parallel</span>
+        <span>Finding your main stressor &amp; checking stress domain</span>
       </div>
       <div class="pipeline-step" id="pipe-step-3">
         <span class="pipeline-dot">3</span>
-        <span>Stage 4: Evaluating returning-user longitudinal stress trends</span>
+        <span>Comparing with past check-ins</span>
       </div>
       <div class="pipeline-step" id="pipe-step-4">
         <span class="pipeline-dot">4</span>
-        <span>Report: Saving check-in and compiling recommendations</span>
+        <span>Compiling your report</span>
       </div>
     </div>
   </div>

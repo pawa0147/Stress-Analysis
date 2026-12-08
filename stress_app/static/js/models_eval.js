@@ -18,10 +18,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let radarChart = null;
 
   const MODEL_COLORS = [
-    { border: "#0f5c56", bg: "rgba(15, 92, 86, 0.14)" },
-    { border: "#23507a", bg: "rgba(35, 80, 122, 0.12)" },
-    { border: "#b4690e", bg: "rgba(180, 105, 14, 0.12)" },
-    { border: "#4d4570", bg: "rgba(77, 69, 112, 0.12)" },
+    { border: "#0b5e55", bg: "rgba(11, 94, 85, 0.14)" },
+    { border: "#2f6fa3", bg: "rgba(47, 111, 163, 0.12)" },
+    { border: "#c9772b", bg: "rgba(201, 119, 43, 0.12)" },
+    { border: "#5b4fa0", bg: "rgba(91, 79, 160, 0.12)" },
   ];
 
   function destroyCharts() {

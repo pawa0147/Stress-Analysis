@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}4-Stage Evaluation Report — StressCheck{% endblock %}
+{% block title %}Your Report — MindCare{% endblock %}
 
 {% block head_extra %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -11,9 +11,9 @@
 {% set dreaddit = record.dreaddit %}
 {% set report = record.final_report %}
 {% set risk_lower = report.final_risk_level | lower %}
-{% set gauge_color = '#175938' if risk_lower == 'low' else ('#b4690e' if risk_lower == 'moderate' else ('#962f1a' if risk_lower == 'high' else '#7d1313')) %}
-{% set arc_len = 220 %}
-{% set dash_offset = (arc_len - (arc_len * (report.composite_risk_score | float) / 100.0)) | round(1) %}
+{% set ring_stroke = '#7FE0C8' if risk_lower == 'low' else ('#F6CF65' if risk_lower == 'moderate' else ('#FF9B7A' if risk_lower == 'high' else '#F28BA8')) %}
+{% set ring_circ = 527.8 %}
+{% set ring_fill = (ring_circ * (report.composite_risk_score | float) / 100.0) | round(1) %}
 
 {% set s1_pts = report.score_breakdown.stage1_dass_points if report.score_breakdown else (45.0 * (0.65 * (dass.stress_score / 42.0) + 0.35 * (dass.stress_score / 42.0))) | round(1) %}
 {% set s2_pts = report.score_breakdown.stage2_sad_points if report.score_breakdown else (25.0 * (sad.estimated_severity / 10.0)) | round(1) %}
@@ -23,29 +23,97 @@
 <div class="page-wrap">
   <div class="page-header">
     <div>
-      <div class="page-kicker">Stage-by-Stage Clinical Screening Output</div>
-      <h1 class="page-title">4-Stage Stress Evaluation Report</h1>
+      <div class="page-kicker">4-Stage Evaluation Output</div>
+      <h1 class="page-title">Your report</h1>
       <p class="page-subtitle">
-        Report <span class="mono">#{{ record.id }}</span> &middot;
         Check-in <span class="mono">#{{ longterm.visit_number }}</span> &middot;
-        <span class="mono">{{ record.created_at[:19].replace("T", " ") }} UTC</span>
+        <span class="mono">{{ record.created_at[:19].replace("T", " ") }} UTC</span> &middot;
+        {{ dass.form_variant }}
+        {% if record.get('duration_seconds') is not none %}
+        {% set dur = record.get('duration_seconds') | int %}
+        &middot; Completed in <span class="mono">{% if dur >= 60 %}{{ dur // 60 }}m {{ dur % 60 }}s{% else %}{{ dur }}s{% endif %}</span>
+        {% endif %}
       </p>
     </div>
     <div class="no-print report-actions">
-      <a href="{{ url_for('history.models_page') }}" class="btn btn-secondary btn-sm">Model Benchmarks</a>
-      <button type="button" class="btn btn-secondary btn-sm" id="export-json-btn">Export JSON</button>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Print / Save PDF</button>
-      <a href="{{ url_for('assessment.assessment_page') }}" class="btn btn-primary btn-sm">New Check-in</a>
+      <a href="{{ url_for('history.models_page') }}" class="btn btn-secondary btn-sm">Model evaluation</a>
+      <button type="button" class="btn btn-secondary btn-sm" id="open-export-modal-btn">Export</button>
+      <a href="{{ url_for('assessment.assessment_page') }}" class="btn btn-primary btn-sm">New test</a>
     </div>
   </div>
 
   <!-- Stage Quick Jump Strip -->
   <nav class="stage-jump-bar no-print" aria-label="Jump to evaluation stage">
-    <a class="stage-jump-pill" href="#stage-1-eval">Stage 1 · DASS Psychometrics</a>
-    <a class="stage-jump-pill" href="#stage-23-eval">Stages 2 &amp; 3 · Parallel SAD &amp; Dreaddit</a>
-    <a class="stage-jump-pill" href="#stage-4-eval">Stage 4 · Long-Term Stress</a>
-    <a class="stage-jump-pill" href="#aggregated-score-section">Aggregated Score &amp; Guidance</a>
+    <a class="stage-jump-pill" href="#aggregated-score-section">Summary Score</a>
+    <a class="stage-jump-pill" href="#stage-1-eval">Stage 1 · DASS Subscales</a>
+    <a class="stage-jump-pill" href="#stage-23-eval">Stages 2 &amp; 3 · Cause &amp; Domain</a>
+    <a class="stage-jump-pill" href="#stage-4-eval">Stage 4 · Long-Term Trends</a>
   </nav>
+
+  <!-- HERO: AGGREGATED SCORE & CONTRIBUTION BREAKDOWN -->
+  <div class="report-hero-grid" id="aggregated-score-section">
+    <div class="report-gauge-card">
+      <span class="badge badge-{{ risk_lower }}">{{ report.final_risk_level }} risk</span>
+
+      <div class="report-ring-wrap">
+        <svg viewBox="0 0 200 200" width="200" height="200" style="transform: rotate(-90deg);" aria-label="Aggregated score {{ report.composite_risk_score }} out of 100">
+          <circle cx="100" cy="100" r="84" fill="none" stroke="#245A53" stroke-width="14"></circle>
+          <circle cx="100" cy="100" r="84" fill="none" stroke="{{ ring_stroke }}" stroke-width="14" stroke-linecap="round" stroke-dasharray="{{ ring_fill }} 528"></circle>
+        </svg>
+        <div class="report-ring-center">
+          <div class="report-ring-score">{{ report.composite_risk_score }}</div>
+          <div style="font-size: 12px; color: var(--hero-muted); margin-top: 6px;">out of 100</div>
+        </div>
+      </div>
+
+      <p style="margin: 0; color: var(--hero-sub); font-size: 14.5px; line-height: 1.55;">
+        Weighted synthesis across DASS-42, SAD cause severity, Dreaddit signal, and longitudinal history.
+      </p>
+    </div>
+
+    <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <h2 class="card-title" style="font-size: 22px;">Where the score comes from</h2>
+        <p class="small muted" style="margin: 4px 0 0;">Stage-by-stage contribution to your composite risk score</p>
+
+        <div class="score-breakdown-row">
+          <div class="score-breakdown-head">
+            <span>DASS psychometrics (45%)</span>
+            <b class="mono">{{ s1_pts }} of 45</b>
+          </div>
+          <div class="b"><i style="width: {{ ((s1_pts / 45.0) * 100) | round(1) }}%;"></i></div>
+        </div>
+
+        <div class="score-breakdown-row">
+          <div class="score-breakdown-head">
+            <span>Cause severity (25%)</span>
+            <b class="mono">{{ s2_pts }} of 25</b>
+          </div>
+          <div class="b"><i style="width: {{ ((s2_pts / 25.0) * 100) | round(1) }}%; background: var(--cobalt);"></i></div>
+        </div>
+
+        <div class="score-breakdown-row">
+          <div class="score-breakdown-head">
+            <span>Text stress signal (30%)</span>
+            <b class="mono">{{ s3_pts }} of 30</b>
+          </div>
+          <div class="b"><i style="width: {{ ((s3_pts / 30.0) * 100) | round(1) }}%; background: var(--plum);"></i></div>
+        </div>
+
+        <div class="score-breakdown-row">
+          <div class="score-breakdown-head">
+            <span>Long-term adjustment</span>
+            <b class="mono">+{{ s4_adj }}</b>
+          </div>
+          <div class="b"><i style="width: {{ 100 if s4_adj > 0 else 0 }}%; background: var(--sv3-text);"></i></div>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--bg-muted); font-size: 14.5px; color: var(--text-secondary);">
+        {{ report.narrative_summary }}
+      </div>
+    </div>
+  </div>
 
   {% if record.input_text_preview %}
   <div class="quote-excerpt">
@@ -55,62 +123,55 @@
   {% endif %}
 
   <!-- STAGE 1 EVALUATION -->
-  <section class="card card-accent-teal" id="stage-1-eval">
+  <section class="card" id="stage-1-eval">
     <div class="card-header">
       <div>
-        <h2 class="card-title">Stage 1 Evaluation: DASS-42 Psychometric Profile</h2>
+        <h2 class="card-title">Stage 1: DASS-42 Psychometric Profile</h2>
         <p class="small muted" style="margin: 3px 0 0;">
-          Administered Form: <strong>{{ dass.form_variant }}</strong> &middot; Normalized 0–42 clinical scale
+          Administered Form: <strong>{{ dass.form_variant }}</strong> &middot; Normalized 0–42 scale
         </p>
       </div>
       <span class="stage-tag">Stage 1 · Questionnaire</span>
     </div>
 
-    <div class="grid-2" style="align-items: center;">
-      <div class="bar-list">
-        {% set scale_notes = {
-          "stress": "Normal 0–14 · Mild 15–18 · Mod 19–25 · Severe 26–33 · Ext 34+",
-          "anxiety": "Normal 0–7 · Mild 8–9 · Mod 10–14 · Severe 15–19 · Ext 20+",
-          "depression": "Normal 0–9 · Mild 10–13 · Mod 14–20 · Severe 21–27 · Ext 28+"
-        } %}
-        {% for scale in ["stress", "anxiety", "depression"] %}
-        {% set score = dass[scale + "_score"] %}
-        {% set sev = dass.severity[scale] %}
-        {% set sev_cls = sev.split()[0] | lower %}
-        <div class="subscale-card">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <strong>{{ scale | title }} Subscale</strong>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="mono" style="font-weight: 600;">{{ score }} / 42</span>
-              <span class="badge badge-{{ sev_cls }}">{{ sev }}</span>
-            </div>
-          </div>
-          <div class="bar-track" style="margin-bottom: 6px;">
-            <div class="bar-fill" style="width: {{ ((score / 42) * 100) | round(1) }}%;"></div>
-          </div>
-          <div class="small muted" style="font-size: 11.5px;">{{ scale_notes[scale] }}</div>
+    {% set scale_notes = {
+      "stress": "Normal 0–14 · Mild 15–18 · Mod 19–25 · Severe 26–33 · Ext 34+",
+      "anxiety": "Normal 0–7 · Mild 8–9 · Mod 10–14 · Severe 15–19 · Ext 20+",
+      "depression": "Normal 0–9 · Mild 10–13 · Mod 14–20 · Severe 21–27 · Ext 28+"
+    } %}
+    <div class="grid-3" style="margin-bottom: 20px;">
+      {% for scale in ["stress", "anxiety", "depression"] %}
+      {% set score = dass[scale + "_score"] %}
+      {% set sev = dass.severity[scale] %}
+      {% set sev_cls = sev.split()[0] | lower %}
+      <div class="subscale-card">
+        <div class="muted" style="font-size: 14px; font-weight: 500;">{{ scale | title }}</div>
+        <div class="subscale-score-lg">{{ score }}<span class="muted" style="font-size: 16px; font-weight: 500;"> / 42</span></div>
+        <span class="badge badge-{{ sev_cls }}">{{ sev }}</span>
+        <div class="b" style="margin-top: 14px;">
+          <i style="width: {{ ((score / 42) * 100) | round(1) }}%;"></i>
         </div>
-        {% endfor %}
+        <div class="small muted" style="font-size: 11.5px; margin-top: 8px;">{{ scale_notes[scale] }}</div>
       </div>
+      {% endfor %}
+    </div>
 
-      <div>
-        <div class="small muted" style="font-weight: 600; margin-bottom: 8px; text-align: center;">
-          Subscale Balance vs Moderate Threshold
-        </div>
-        <div class="chart-box">
-          <canvas id="stage1-radar-chart"></canvas>
-        </div>
+    <div>
+      <div class="small muted" style="font-weight: 600; margin-bottom: 8px; text-align: center;">
+        Subscale Balance vs Moderate Threshold
+      </div>
+      <div class="chart-box" style="max-width: 520px; margin: 0 auto;">
+        <canvas id="stage1-radar-chart"></canvas>
       </div>
     </div>
   </section>
 
   <!-- STAGES 2 & 3 PARALLEL EVALUATIONS -->
-  <div class="grid-2" id="stage-23-eval">
-    <!-- STAGE 2 EVALUATION -->
-    <section class="card card-accent-cobalt">
+  <div class="grid-2" id="stage-23-eval" style="margin-bottom: 20px;">
+    <section class="card" style="margin-bottom: 0;">
       <div class="card-header">
         <div>
-          <h2 class="card-title">Stage 2 Evaluation: SAD Cause &amp; Severity</h2>
+          <h2 class="card-title">Stage 2: SAD Cause &amp; Severity</h2>
           <p class="small muted" style="margin: 3px 0 0;">
             Model: <span class="mono">{{ sad.model_name or 'VotingEnsemble' }}</span>
             {% if sad.latency_ms %} &middot; <span class="mono">{{ sad.latency_ms }} ms</span>{% endif %}
@@ -120,31 +181,30 @@
       </div>
 
       <div class="grid-2" style="gap: 12px; margin-bottom: 16px;">
-        <div class="metric-box">
+        <div class="metric-box-soft">
           <div class="metric-label">Primary Stressor Cause</div>
-          <div style="font-size: 17px; font-weight: 600;">{{ sad.predicted_cause }}</div>
+          <div class="d" style="font-size: 18px; font-weight: 700; margin-top: 4px;">{{ sad.predicted_cause }}</div>
           <div class="metric-sub">Confidence: <span class="mono">{{ sad.cause_confidence }}%</span></div>
         </div>
-        <div class="metric-box">
+        <div class="metric-box-soft">
           <div class="metric-label">Estimated Severity</div>
-          <div class="metric-value" style="font-size: 20px;">{{ sad.estimated_severity }} <span class="small muted">/ 10</span></div>
+          <div class="d" style="font-size: 22px; font-weight: 700; margin-top: 4px;">{{ sad.estimated_severity }} <span class="small muted">/ 10</span></div>
           <div class="metric-sub">Band: <strong>{{ sad.severity_band }}</strong></div>
         </div>
       </div>
 
       <div class="small muted" style="font-weight: 600; margin-bottom: 8px;">
-        Top Candidate Causes (%){% if sad.raw_predicted_cause %} &middot; <span style="font-weight: 400;">Raw reference</span>{% endif %}
+        Top Candidate Causes (%)
       </div>
       <div class="chart-box-sm">
         <canvas id="stage2-cause-prob-chart"></canvas>
       </div>
     </section>
 
-    <!-- STAGE 3 EVALUATION -->
-    <section class="card card-accent-plum">
+    <section class="card" style="margin-bottom: 0;">
       <div class="card-header">
         <div>
-          <h2 class="card-title">Stage 3 Evaluation: Dreaddit Stress &amp; Domain</h2>
+          <h2 class="card-title">Stage 3: Dreaddit Stress &amp; Domain</h2>
           <p class="small muted" style="margin: 3px 0 0;">
             Parallel total:
             {% if record.parallel_timing %}<span class="mono">{{ record.parallel_timing.total_parallel_ms }} ms</span>{% endif %}
@@ -155,24 +215,24 @@
       </div>
 
       <div class="grid-2" style="gap: 12px; margin-bottom: 16px;">
-        <div class="metric-box">
+        <div class="metric-box-soft">
           <div class="metric-label">Text Stress Status</div>
-          <div style="margin-top: 2px;">
+          <div style="margin-top: 6px;">
             <span class="badge {% if dreaddit.is_stressed %}badge-high{% else %}badge-low{% endif %}">
               {{ dreaddit.stress_status }}
             </span>
           </div>
-          <div class="metric-sub">Probability: <span class="mono">{{ dreaddit.stress_probability }}%</span></div>
+          <div class="metric-sub" style="margin-top: 6px;">Probability: <span class="mono">{{ dreaddit.stress_probability }}%</span></div>
         </div>
-        <div class="metric-box">
+        <div class="metric-box-soft">
           <div class="metric-label">Predicted Domain</div>
-          <div style="font-size: 16px; font-weight: 600;">{{ dreaddit.category_display }}</div>
+          <div class="d" style="font-size: 18px; font-weight: 700; margin-top: 4px;">{{ dreaddit.category_display }}</div>
           <div class="metric-sub">Confidence: <span class="mono">{{ dreaddit.category_confidence }}%</span></div>
         </div>
       </div>
 
       <div class="small muted" style="font-weight: 600; margin-bottom: 8px;">
-        Top Domain Probabilities (%){% if dreaddit.raw_predicted_category %} &middot; <span style="font-weight: 400;">Raw reference</span>{% endif %}
+        Top Domain Probabilities (%)
       </div>
       <div class="chart-box-sm">
         <canvas id="stage3-domain-prob-chart"></canvas>
@@ -181,10 +241,10 @@
   </div>
 
   <!-- STAGE 4 EVALUATION -->
-  <section class="card card-accent-emerald" id="stage-4-eval">
+  <section class="card" id="stage-4-eval">
     <div class="card-header">
       <div>
-        <h2 class="card-title">Stage 4 Evaluation: Long-Term Stress Trajectory</h2>
+        <h2 class="card-title">Stage 4: Long-Term Stress Trajectory</h2>
         <p class="small muted" style="margin: 3px 0 0;">
           Returning-user longitudinal evaluation across {{ longterm.visit_number }} recorded session(s)
         </p>
@@ -194,35 +254,35 @@
 
     {% if longterm.is_returning_user %}
     <div class="grid-4" style="margin-bottom: 16px;">
-      <div class="metric-box">
+      <div class="metric-box-soft">
         <div class="metric-label">Baseline Stress</div>
         <div class="metric-value">{{ longterm.baseline_stress }}</div>
         <div class="metric-sub">Visit #1</div>
       </div>
-      <div class="metric-box">
+      <div class="metric-box-soft">
         <div class="metric-label">Latest Stress</div>
         <div class="metric-value">{{ longterm.latest_stress }}</div>
         <div class="metric-sub">
           {% if longterm.stress_delta_prev > 0 %}+{% endif %}{{ longterm.stress_delta_prev }} vs previous visit
         </div>
       </div>
-      <div class="metric-box">
+      <div class="metric-box-soft">
         <div class="metric-label">Trajectory</div>
-        <div style="margin-top: 2px;">
+        <div style="margin-top: 8px;">
           <span class="badge badge-{{ longterm.trend | lower }}">{{ longterm.trend }}</span>
         </div>
-        <div class="metric-sub">Rolling avg: <span class="mono">{{ longterm.rolling_avg_stress }}</span></div>
+        <div class="metric-sub" style="margin-top: 6px;">Rolling avg: <span class="mono">{{ longterm.rolling_avg_stress }}</span></div>
       </div>
-      <div class="metric-box">
+      <div class="metric-box-soft">
         <div class="metric-label">Chronic Stress Flag</div>
-        <div style="margin-top: 2px;">
+        <div style="margin-top: 8px;">
           {% if longterm.chronic_stress_flag %}
           <span class="badge badge-high">Elevated / Chronic</span>
           {% else %}
           <span class="badge badge-low">Not Chronic</span>
           {% endif %}
         </div>
-        <div class="metric-sub">{{ longterm.high_stress_sessions }}/{{ longterm.visit_number }} elevated sessions</div>
+        <div class="metric-sub" style="margin-top: 6px;">{{ longterm.high_stress_sessions }}/{{ longterm.visit_number }} elevated sessions</div>
       </div>
     </div>
 
@@ -243,7 +303,7 @@
       </div>
     </div>
     {% else %}
-    <div class="subscale-card">
+    <div class="metric-box-soft">
       <strong style="display: block; margin-bottom: 6px;">Baseline Established (Check-in #1)</strong>
       <p class="small muted" style="margin: 0;">
         {{ longterm.summary_text }} On your next visit, Stage 1 will rotate to a non-overlapping set of DASS-42 questions and Stage 4 will render multi-visit trajectory charts here.
@@ -252,110 +312,59 @@
     {% endif %}
   </section>
 
-  <!-- AGGREGATED SCORE & FINAL SYNTHESIS (BELOW EACH STAGE EVALUATION) -->
-  <section class="aggregated-card" id="aggregated-score-section">
-    <div class="card-header" style="margin-bottom: 20px;">
-      <div>
-        <div class="page-kicker" style="margin-bottom: 3px;">Final Combined Output</div>
-        <h2 class="card-title" style="font-size: 21px; font-family: var(--font-serif);">
-          Aggregated Stress Score &amp; Final Evaluation
-        </h2>
-      </div>
-      <span class="badge badge-{{ risk_lower }}" style="font-size: 13px; padding: 6px 12px;">
-        {{ report.final_risk_level }} Risk Level
-      </span>
-    </div>
+  <!-- WHAT WE FOUND & NEXT STEPS -->
+  <div class="grid-2" style="margin-bottom: 20px;">
+    <section class="card" style="margin-bottom: 0;">
+      <h3 class="card-title" style="font-size: 20px; margin-bottom: 12px;">What we found</h3>
+      <p style="font-size: 15px; line-height: 1.65; margin: 0 0 12px;">
+        <strong>Main stressor:</strong> {{ sad.predicted_cause }}, {{ sad.cause_confidence }}% confidence, severity {{ sad.estimated_severity }} of 10.
+      </p>
+      <p style="font-size: 15px; line-height: 1.65; margin: 0;">
+        <strong>Domain:</strong> {{ dreaddit.category_display }}, {{ dreaddit.category_confidence }}% confidence. Text signal: {{ dreaddit.stress_status }} ({{ dreaddit.stress_probability }}%).
+      </p>
+    </section>
 
-    <div class="aggregated-grid">
-      <div class="gauge-panel">
-        <svg width="186" height="122" viewBox="0 0 180 115" aria-label="Aggregated score {{ report.composite_risk_score }} out of 100">
-          <path d="M 20 96 A 70 70 0 0 1 160 96" fill="none" stroke="#e2e1d9" stroke-width="13" stroke-linecap="round"></path>
-          <path
-            d="M 20 96 A 70 70 0 0 1 160 96"
-            fill="none"
-            stroke="{{ gauge_color }}"
-            stroke-width="13"
-            stroke-linecap="round"
-            stroke-dasharray="{{ arc_len }}"
-            stroke-dashoffset="{{ dash_offset }}"
-          ></path>
-          <text x="90" y="76" text-anchor="middle" class="gauge-score">{{ report.composite_risk_score }}</text>
-          <text x="90" y="98" text-anchor="middle" class="gauge-label">Aggregated / 100</text>
-        </svg>
-        <div class="small muted" style="margin-top: 6px; text-align: center;">
-          Weighted synthesis across Stages 1–4
-        </div>
-      </div>
-
-      <div>
-        <div class="small muted" style="font-weight: 600; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.04em;">
-          Stage-by-Stage Score Contribution
-        </div>
-        <div class="contribution-grid">
-          <div class="contrib-item">
-            <div class="contrib-head">
-              <span class="contrib-title">Stage 1 · DASS Psychometric (45%)</span>
-              <span class="contrib-pts">{{ s1_pts }} / 45.0</span>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill" style="width: {{ ((s1_pts / 45.0) * 100) | round(1) }}%;"></div>
-            </div>
-          </div>
-
-          <div class="contrib-item">
-            <div class="contrib-head">
-              <span class="contrib-title">Stage 2 · SAD Severity (25%)</span>
-              <span class="contrib-pts">{{ s2_pts }} / 25.0</span>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill bar-fill-cobalt" style="width: {{ ((s2_pts / 25.0) * 100) | round(1) }}%;"></div>
-            </div>
-          </div>
-
-          <div class="contrib-item">
-            <div class="contrib-head">
-              <span class="contrib-title">Stage 3 · Dreaddit Stress (30%)</span>
-              <span class="contrib-pts">{{ s3_pts }} / 30.0</span>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill bar-fill-plum" style="width: {{ ((s3_pts / 30.0) * 100) | round(1) }}%;"></div>
-            </div>
-          </div>
-
-          <div class="contrib-item">
-            <div class="contrib-head">
-              <span class="contrib-title">Stage 4 · Chronic Adjustment</span>
-              <span class="contrib-pts">+{{ s4_adj }} pts</span>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill" style="width: {{ 100 if s4_adj > 0 else 0 }}%; background: #962f1a;"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div style="margin-bottom: 20px;">
-      <h3 style="font-size: 14.5px; margin: 0 0 8px;">Unified Screening Summary</h3>
-      <p style="margin: 0; color: var(--text-primary);">{{ report.narrative_summary }}</p>
-    </div>
-
-    <div style="margin-bottom: 18px;">
-      <h3 style="font-size: 14.5px; margin: 0 0 10px;">Recommended Next Steps</h3>
-      <div class="rec-cards">
+    <section class="card" style="margin-bottom: 0;">
+      <h3 class="card-title" style="font-size: 20px; margin-bottom: 12px;">Next steps</h3>
+      <ol class="rec-list">
         {% for rec in report.recommendations %}
-        <div class="rec-item">
-          <span class="rec-num">{{ loop.index }}</span>
-          <div>{{ rec }}</div>
-        </div>
+        <li>{{ rec }}</li>
         {% endfor %}
-      </div>
-    </div>
+      </ol>
+    </section>
+  </div>
 
-    <div class="alert alert-warn small" style="margin-bottom: 0;">
-      <strong>Screening Notice:</strong> {{ report.disclaimer }}
+  <p class="small muted" style="margin-top: 12px;">
+    <strong>Screening Notice:</strong> {{ report.disclaimer }}
+  </p>
+</div>
+
+<!-- Export Report Modal (DesktopExport.dc.html / MobileExport.dc.html) -->
+<div id="export-modal" class="processing-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+  <div class="processing-card" style="max-width: 480px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+      <h2 id="export-modal-title" style="font-size: 26px;">Export your report</h2>
+      <button type="button" id="close-export-modal-btn" style="background: none; border: 0; color: var(--accent); font-weight: 600; min-height: 44px; padding: 0 8px;">Close</button>
     </div>
-  </section>
+    <p class="muted" style="margin: 6px 0 12px;">Save this check-in.</p>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <button type="button" class="btn btn-secondary" id="export-pdf-btn" style="height: auto; padding: 16px 18px; flex-direction: column; align-items: flex-start; gap: 4px; border-radius: 14px; text-align: left;">
+        <span style="font-size: 16px;">Save as PDF</span>
+        <span class="muted" style="font-size: 13.5px; font-weight: 400;">Best for sharing or printing.</span>
+      </button>
+
+      <button type="button" class="btn btn-secondary" id="export-json-btn" style="height: auto; padding: 16px 18px; flex-direction: column; align-items: flex-start; gap: 4px; border-radius: 14px; text-align: left;">
+        <span style="font-size: 16px;">Download JSON</span>
+        <span class="muted" style="font-size: 13.5px; font-weight: 400;">Raw scores and results.</span>
+      </button>
+
+      <button type="button" class="btn btn-secondary" id="export-copy-btn" style="height: auto; padding: 16px 18px; flex-direction: column; align-items: flex-start; gap: 4px; border-radius: 14px; text-align: left;">
+        <span style="font-size: 16px;" id="export-copy-title">Copy plain-text summary</span>
+        <span class="muted" style="font-size: 13.5px; font-weight: 400;">Paste it into your notes.</span>
+      </button>
+    </div>
+  </div>
 </div>
 {% endblock %}
 
@@ -363,16 +372,59 @@
 <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
 <script>
   const fullRecordJson = {{ record | tojson }};
+  const exportModal = document.getElementById("export-modal");
+  const openExportBtn = document.getElementById("open-export-modal-btn");
+  const closeExportBtn = document.getElementById("close-export-modal-btn");
+  const exportPdfBtn = document.getElementById("export-pdf-btn");
   const exportBtn = document.getElementById("export-json-btn");
+  const exportCopyBtn = document.getElementById("export-copy-btn");
+  const exportCopyTitle = document.getElementById("export-copy-title");
+
+  if (openExportBtn && exportModal) {
+    openExportBtn.addEventListener("click", () => exportModal.classList.remove("hidden"));
+  }
+  if (closeExportBtn && exportModal) {
+    closeExportBtn.addEventListener("click", () => exportModal.classList.add("hidden"));
+  }
+  if (exportModal) {
+    exportModal.addEventListener("click", (e) => {
+      if (e.target === exportModal) exportModal.classList.add("hidden");
+    });
+  }
+  if (exportPdfBtn) {
+    exportPdfBtn.addEventListener("click", () => {
+      if (exportModal) exportModal.classList.add("hidden");
+      window.print();
+    });
+  }
   if (exportBtn) {
     exportBtn.addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(fullRecordJson, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `stress-report-${fullRecordJson.id || "export"}.json`;
+      a.download = `mindcare-report-${fullRecordJson.id || "export"}.json`;
       a.click();
       URL.revokeObjectURL(url);
+    });
+  }
+  if (exportCopyBtn) {
+    exportCopyBtn.addEventListener("click", async () => {
+      const r = fullRecordJson;
+      const summary = [
+        `MindCare Screening Report (${(r.created_at || "").slice(0, 16).replace("T", " ")} UTC)`,
+        `Composite Risk: ${r.final_report?.composite_risk_score ?? "-"}/100 (${r.final_risk_level || "-"})`,
+        `DASS-42: Stress ${r.dass?.stress_score}/42, Anxiety ${r.dass?.anxiety_score}/42, Depression ${r.dass?.depression_score}/42`,
+        `Main Stressor (SAD): ${r.sad?.predicted_cause} (Severity ${r.sad?.estimated_severity}/10)`,
+        `Text Signal (Dreaddit): ${r.dreaddit?.stress_status} - ${r.dreaddit?.category_display}`,
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(summary);
+        if (exportCopyTitle) {
+          exportCopyTitle.textContent = "Copied to clipboard!";
+          setTimeout(() => { exportCopyTitle.textContent = "Copy plain-text summary"; }, 2000);
+        }
+      } catch (_) {}
     });
   }
 
@@ -387,14 +439,14 @@
     "stage2-cause-prob-chart",
     {{ record.sad.top_causes | tojson }},
     "label",
-    "#23507a"
+    "#2f6fa3"
   );
 
   renderProbabilityBarChart(
     "stage3-domain-prob-chart",
     {{ record.dreaddit.top_categories | tojson }},
     "display_name",
-    "#4d4570"
+    "#5b4fa0"
   );
 </script>
 {% if longterm.is_returning_user %}

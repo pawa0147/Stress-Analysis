@@ -42,19 +42,17 @@ def history_page():
 
 
 @history_bp.route("/models", methods=["GET"])
-@login_required
 def models_page():
     benchmarks, manifest = _load_evaluation_data()
     return render_template(
         "models.html",
-        user=session["user"],
+        user=session.get("user"),
         benchmarks=benchmarks,
         manifest=manifest,
     )
 
 
 @history_bp.route("/api/models-evaluation", methods=["GET"])
-@login_required
 def api_models_evaluation():
     benchmarks, manifest = _load_evaluation_data()
     return jsonify({"ok": True, "benchmarks": benchmarks, "manifest": manifest})

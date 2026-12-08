@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Before You Begin — MindCare{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="intro-grid">
+    <div>
+      <div class="page-kicker">New test</div>
+      <h1 class="page-title" style="font-size: clamp(32px, 4.2vw, 46px);">Before you begin</h1>
+      <p class="page-subtitle" style="font-size: 18px; margin-bottom: 28px;">
+        No right or wrong answers.
+      </p>
+
+      <div class="intro-points">
+        <div class="intro-point">
+          <span class="intro-dot" aria-hidden="true"></span>
+          <div>
+            <b>3 parts</b>
+            <div class="muted">7 questions each, rotated across visits.</div>
+          </div>
+        </div>
+        <div class="intro-point">
+          <span class="intro-dot" aria-hidden="true"></span>
+          <div>
+            <b>About 4 minutes</b>
+            <div class="muted">Short guided steps with a brief reflection at the end.</div>
+          </div>
+        </div>
+        <div class="intro-point">
+          <span class="intro-dot" aria-hidden="true"></span>
+          <div>
+            <b>Every question counts</b>
+            <div class="muted">Answer all 7 in each part to continue.</div>
+          </div>
+        </div>
+        <div class="intro-point">
+          <span class="intro-dot" aria-hidden="true"></span>
+          <div>
+            <b>Private to your account</b>
+            <div class="muted">Your answers and report are saved under your sign-in.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-hero-actions" style="margin-top: 32px;">
+        <a href="{{ url_for('assessment.index') }}" class="btn btn-secondary btn-lg">Back</a>
+        <a href="{{ url_for('assessment.assessment_page') }}" class="btn btn-primary btn-lg">Start test</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 0;">
+      <h2 class="card-title" style="font-size: 20px;">How to answer</h2>
+      <p class="small muted" style="margin: 4px 0 12px;">Think about the past week.</p>
+
+      <div class="intro-scale-row">
+        <span class="intro-scale-num">0</span>
+        <span>Not at all</span>
+      </div>
+      <div class="intro-scale-row">
+        <span class="intro-scale-num">1</span>
+        <span>Some of the time</span>
+      </div>
+      <div class="intro-scale-row">
+        <span class="intro-scale-num">2</span>
+        <span>A good part of the time</span>
+      </div>
+      <div class="intro-scale-row">
+        <span class="intro-scale-num">3</span>
+        <span>Most of the time</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

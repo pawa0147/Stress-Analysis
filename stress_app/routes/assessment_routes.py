@@ -24,9 +24,31 @@ assessment_bp = Blueprint("assessment", __name__)
 
 @assessment_bp.route("/")
 def index():
-    if "user" in session:
-        return redirect(url_for("assessment.assessment_page"))
-    return redirect(url_for("auth.login_page"))
+    latest_record = None
+    longterm = None
+    user = session.get("user")
+    if user:
+        try:
+            fb = current_app.extensions["firebase_service"]
+            if fb.firebase_ready:
+                records = fb.get_user_assessments(user["uid"])
+                if records:
+                    latest_record = records[-1]
+                    longterm = analyze_longterm_stress(records)
+        except Exception:
+            latest_record = None
+            longterm = None
+    return render_template(
+        "home.html",
+        user=user,
+        latest_record=latest_record,
+        longterm=longterm,
+    )
+
+
+@assessment_bp.route("/intro", methods=["GET"])
+def intro_page():
+    return render_template("intro.html", user=session.get("user"))
 
 
 @assessment_bp.route("/favicon.ico")
@@ -82,6 +104,10 @@ def api_run_assessment():
     responses = payload.get("responses") or {}
     text = (payload.get("text") or "").strip()
     form_variant = payload.get("form_variant") or "Rotated DASS-42 (21-Item)"
+    raw_duration = payload.get("duration_seconds")
+    duration_seconds = None
+    if isinstance(raw_duration, (int, float)) and raw_duration >= 0:
+        duration_seconds = int(round(raw_duration))
 
     fb = current_app.extensions["firebase_service"]
     text_svc = current_app.extensions["text_service"]
@@ -120,6 +146,7 @@ def api_run_assessment():
 
     record_to_save = {
         "created_at": created_at,
+        "duration_seconds": duration_seconds,
         "input_text_preview": text[:280],
         "dass": dass_result,
         "sad": sad_result,

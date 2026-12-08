@@ -70,6 +70,20 @@ def create_firebase_session():
         return jsonify({"ok": False, "error": f"Token verification failed: {exc}"}), 401
 
 
+@auth_bp.route("/account", methods=["GET"])
+@login_required
+def account_page():
+    user = session["user"]
+    total_checkins = 0
+    try:
+        fb = current_app.extensions["firebase_service"]
+        if fb.firebase_ready:
+            total_checkins = len(fb.get_user_assessments(user["uid"]))
+    except Exception:
+        total_checkins = 0
+    return render_template("auth/account.html", user=user, total_checkins=total_checkins)
+
+
 @auth_bp.route("/logout", methods=["GET", "POST"])
 def logout():
     session.clear()

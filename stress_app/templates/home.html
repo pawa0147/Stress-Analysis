@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Home — MindCare{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <!-- HERO SECTION -->
+  <section class="home-hero-grid">
+    <div>
+      <h1 class="home-hero-title">How are you feeling today?</h1>
+      <p class="home-hero-sub">
+        A 4-minute check-in and one clear report.
+      </p>
+      <div class="home-hero-actions">
+        <a href="{{ url_for('assessment.intro_page') }}" class="btn btn-primary btn-lg">Start a new test</a>
+        <a href="{{ url_for('history.history_page') }}" class="btn btn-secondary btn-lg">View history</a>
+      </div>
+    </div>
+
+    {% if latest_record and longterm %}
+    {% set dass = latest_record.dass %}
+    {% set risk_lower = latest_record.final_risk_level | lower %}
+    {% set stress_sev_cls = dass.severity.stress.split()[0] | lower %}
+    <div class="home-status-card">
+      <div class="home-status-meta">
+        Your latest check-in &middot; {{ latest_record.created_at[:10] }}
+      </div>
+      <div class="home-status-score">
+        {{ dass.stress_score }}<span> / 42</span>
+      </div>
+      <div class="home-status-pills">
+        <span class="badge badge-{{ stress_sev_cls }}">{{ dass.severity.stress }} stress</span>
+        <span class="badge badge-{{ risk_lower }}">{{ latest_record.final_risk_level }} risk</span>
+      </div>
+      <div class="home-status-trend">
+        Trend: {{ longterm.trend | lower }} across {{ longterm.visit_number }} check-in(s).
+      </div>
+      <a href="{{ url_for('assessment.view_report', assessment_id=latest_record.id) }}" class="home-status-link">
+        Open full report &rsaquo;
+      </a>
+    </div>
+    {% else %}
+    <div class="home-status-card">
+      <div class="home-status-meta">
+        4-Stage Stress Screening
+      </div>
+      <div class="home-status-score" style="font-size: clamp(28px, 3.4vw, 38px); line-height: 1.15; margin-top: 14px;">
+        Ready when you are
+      </div>
+      <div class="home-status-pills">
+        <span class="badge badge-low">DASS-42</span>
+        <span class="badge badge-moderate">SAD &amp; Dreaddit NLP</span>
+      </div>
+      <div class="home-status-trend">
+        {% if session.get('user') %}
+        Complete your first check-in to establish your baseline and track long-term trends.
+        {% else %}
+        Explore the screening flow, or sign in to save your check-ins and track trends over time.
+        {% endif %}
+      </div>
+      {% if session.get('user') %}
+      <a href="{{ url_for('assessment.intro_page') }}" class="home-status-link">
+        Begin baseline check-in &rsaquo;
+      </a>
+      {% else %}
+      <a href="{{ url_for('auth.login_page') }}" class="home-status-link">
+        Sign in to save history &rsaquo;
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <h2 class="home-section-title">How it works</h2>
+  <div class="grid-4">
+    <div class="card" style="padding: 24px; margin-bottom: 0;">
+      <span class="home-step-badge">1</span>
+      <h3 style="font-size: 18px; margin-top: 14px;">Adaptive DASS-42 check-in</h3>
+      <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
+        Three short parts, rotated each visit.
+      </p>
+    </div>
+    <div class="card" style="padding: 24px; margin-bottom: 0;">
+      <span class="home-step-badge">2</span>
+      <h3 style="font-size: 18px; margin-top: 14px;">Cause analysis</h3>
+      <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
+        Finds your main stressor.
+      </p>
+    </div>
+    <div class="card" style="padding: 24px; margin-bottom: 0;">
+      <span class="home-step-badge">3</span>
+      <h3 style="font-size: 18px; margin-top: 14px;">Stress domain</h3>
+      <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
+        Places it in an area of life.
+      </p>
+    </div>
+    <div class="card" style="padding: 24px; margin-bottom: 0;">
+      <span class="home-step-badge">4</span>
+      <h3 style="font-size: 18px; margin-top: 14px;">Long-term trends</h3>
+      <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
+        Tracks changes over time.
+      </p>
+    </div>
+  </div>
+
+  <!-- ABOUT MINDCARE -->
+  <h2 class="home-section-title">About MindCare</h2>
+  <div class="grid-3">
+    <div class="card card-soft" style="padding: 22px; margin-bottom: 0;">
+      <h3 style="font-size: 18px;">About 4 minutes</h3>
+      <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
+        Three short parts and one reflection.
+      </p>
+    </div>
+    <div class="card card-soft" style="padding: 22px; margin-bottom: 0;">
+      <h3 style="font-size: 18px;">Private to your account</h3>
+      <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
+        Only you can see your history.
+      </p>
+    </div>
+    <div class="card card-soft" style="padding: 22px; margin-bottom: 0;">
+      <h3 style="font-size: 18px;">Not a medical diagnosis</h3>
+      <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
+        For self-reflection. Not a diagnosis.
+      </p>
+    </div>
+  </div>
+
+  <!-- EXPLORE -->
+  <h2 class="home-section-title">Explore</h2>
+  <div class="grid-2">
+    <a href="{{ url_for('history.history_page') }}" class="home-explore-card">
+      <div>
+        <h3 style="font-size: 18px;">History and trends</h3>
+        <div class="muted" style="font-size: 14px; margin-top: 4px;">Scores and past reports.</div>
+      </div>
+      <span class="home-explore-arrow">&rsaquo;</span>
+    </a>
+    <a href="{{ url_for('history.models_page') }}" class="home-explore-card">
+      <div>
+        <h3 style="font-size: 18px;">Model evaluation</h3>
+        <div class="muted" style="font-size: 14px; margin-top: 4px;">How the models compare.</div>
+      </div>
+      <span class="home-explore-arrow">&rsaquo;</span>
+    </a>
+  </div>
+</div>
+{% endblock %}
