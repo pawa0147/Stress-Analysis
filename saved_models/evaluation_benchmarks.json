@@ -1,6 +1,6 @@
 {
   "sad_cause": {
-    "title": "Stage 2: SAD Stressor Cause (9 Classes)",
+    "title": "Stage 2A: SAD Stressor Cause (9 Classes)",
     "dataset": "SAD_v1 Cleaned (6801 rows: 5440 train / 1361 test)",
     "winner": "StackingEnsemble",
     "winner_train_accuracy": 0.9551,
@@ -81,7 +81,7 @@
     }
   },
   "sad_severity": {
-    "title": "Stage 2: SAD Stressor Severity (0-10 Scale)",
+    "title": "Stage 2B: SAD Stressor Severity (0-10 Scale)",
     "dataset": "SAD_v1 Cleaned (6801 rows)",
     "winner": "Ridge",
     "candidates": [

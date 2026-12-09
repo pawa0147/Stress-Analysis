@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}History &amp; Long-Term Trends — StressCheck{% endblock %}
+{% block title %}History &amp; Trends — MindCare{% endblock %}
 
 {% block head_extra %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -9,57 +9,82 @@
 <div class="page-wrap">
   <div class="page-header">
     <div>
-      <div class="page-kicker">Stage 4 Longitudinal Analytics</div>
-      <h1 class="page-title">History &amp; Long-Term Stress Trends</h1>
+      <div class="page-kicker">Long-term trends</div>
+      <h1 class="page-title">Your history</h1>
       <p class="page-subtitle">
-        Tracking across {{ longterm.visit_number }} saved check-in(s)
+        {{ longterm.visit_number }} saved check-in(s) tracked in your account
       </p>
     </div>
-    <a href="{{ url_for('assessment.assessment_page') }}" class="btn btn-primary btn-sm">New Check-in</a>
+    <a href="{{ url_for('assessment.assessment_page') }}" class="btn btn-primary btn-sm">New check-in</a>
   </div>
 
   {% if longterm.visit_number == 0 %}
   <div class="card">
     <h2 class="card-title" style="margin-bottom: 8px;">No check-ins recorded yet</h2>
-    <p class="muted" style="margin: 0 0 16px;">
+    <p class="muted" style="margin: 0 0 18px;">
       Complete your first 4-stage screening to establish your DASS baseline and stressor profile.
     </p>
-    <a href="{{ url_for('assessment.assessment_page') }}" class="btn btn-primary">Start First Check-in</a>
+    <a href="{{ url_for('assessment.assessment_page') }}" class="btn btn-primary">Start first check-in</a>
   </div>
   {% else %}
-  <div class="grid-4" style="margin-bottom: 20px;">
-    <div class="metric-box">
-      <div class="metric-label">Total Check-ins</div>
-      <div class="metric-value">{{ longterm.visit_number }}</div>
-      <div class="metric-sub">Stored in Cloud Firestore</div>
-    </div>
-    <div class="metric-box">
-      <div class="metric-label">Avg DASS Stress</div>
-      <div class="metric-value">{{ longterm.overall_avg_stress }}</div>
-      <div class="metric-sub">Latest: <span class="mono">{{ longterm.latest_stress }}</span> / 42</div>
-    </div>
-    <div class="metric-box">
-      <div class="metric-label">Trajectory</div>
-      <div style="margin-top: 2px;">
-        <span class="badge badge-{{ longterm.trend.split()[0] | lower }}">{{ longterm.trend }}</span>
+  <div class="history-hero">
+    <div>
+      <span class="badge badge-{{ longterm.trend.split()[0] | lower }}">{{ longterm.trend }}</span>
+      <div class="d" style="font-size: clamp(38px, 5vw, 54px); font-weight: 700; line-height: 1; margin-top: 14px; color: #ffffff;">
+        {{ longterm.overall_avg_stress }}<span style="font-size: 20px; color: var(--hero-muted);"> / 42</span>
       </div>
-      <div class="metric-sub">Rolling avg: <span class="mono">{{ longterm.rolling_avg_stress }}</span></div>
-    </div>
-    <div class="metric-box">
-      <div class="metric-label">Top Recurring Cause</div>
-      <div style="font-size: 16px; font-weight: 600; margin-top: 2px;">
-        {% if longterm.recurring_causes %}{{ longterm.recurring_causes[0].name }}{% else %}N/A{% endif %}
+      <div style="color: var(--hero-sub); margin-top: 8px; font-size: 15px;">
+        Average stress across {{ longterm.visit_number }} check-in(s).
       </div>
-      <div class="metric-sub">
-        {% if longterm.recurring_causes %}{{ longterm.recurring_causes[0].count }}/{{ longterm.visit_number }} sessions{% endif %}
+    </div>
+    <div style="text-align: right;">
+      <div style="font-size: 13px; color: var(--hero-muted);">Latest stress score</div>
+      <div class="d" style="font-size: 28px; font-weight: 700; color: #ffffff; margin-top: 4px;">
+        {{ longterm.latest_stress }} / 42
+      </div>
+      <div style="font-size: 13px; color: var(--hero-sub); margin-top: 4px;">
+        Rolling avg: <span class="mono">{{ longterm.rolling_avg_stress }}</span>
       </div>
     </div>
   </div>
 
-  <div class="grid-2">
-    <section class="card card-accent-teal">
+  <div class="grid-4" style="margin-bottom: 20px;">
+    <div class="metric-box">
+      <div class="metric-label">Check-ins</div>
+      <div class="metric-value">{{ longterm.visit_number }}</div>
+      <div class="metric-sub">Stored in Cloud Firestore</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">Average stress</div>
+      <div class="metric-value">{{ longterm.overall_avg_stress }}</div>
+      <div class="metric-sub">Latest <span class="mono">{{ longterm.latest_stress }}</span> of 42</div>
+      <div class="b" style="margin-top: 12px;"><i style="width: {{ ((longterm.overall_avg_stress / 42) * 100) | round(0) }}%;"></i></div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">Trajectory</div>
+      <div style="margin-top: 8px;">
+        <span class="badge badge-{{ longterm.trend.split()[0] | lower }}">{{ longterm.trend }}</span>
+      </div>
+      <div class="metric-sub" style="margin-top: 8px;">Rolling avg: <span class="mono">{{ longterm.rolling_avg_stress }}</span></div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">Top cause</div>
+      <div class="d" style="font-size: 20px; font-weight: 700; margin-top: 6px;">
+        {% if longterm.recurring_causes %}{{ longterm.recurring_causes[0].name }}{% else %}N/A{% endif %}
+      </div>
+      <div class="metric-sub">
+        {% if longterm.recurring_causes %}{{ longterm.recurring_causes[0].count }} of {{ longterm.visit_number }} sessions{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom: 20px;">
+    <section class="card" style="margin-bottom: 0;">
       <div class="card-header">
-        <h2 class="card-title">DASS Subscale Trajectory</h2>
+        <div>
+          <h2 class="card-title">Scores over time</h2>
+          <p class="small muted" style="margin: 3px 0 0;">DASS subscales, 0 to 42.</p>
+        </div>
         <span class="stage-tag">Stage 4</span>
       </div>
       <div class="chart-box">
@@ -67,9 +92,12 @@
       </div>
     </section>
 
-    <section class="card card-accent-cobalt">
+    <section class="card" style="margin-bottom: 0;">
       <div class="card-header">
-        <h2 class="card-title">Recurring Stressor Causes</h2>
+        <div>
+          <h2 class="card-title">Recurring causes</h2>
+          <p class="small muted" style="margin: 3px 0 0;">Detected stressors across check-ins.</p>
+        </div>
         <span class="stage-tag stage-tag-cobalt">Stage 2 History</span>
       </div>
       <div class="chart-box">
@@ -78,48 +106,63 @@
     </section>
   </div>
 
-  <section class="card">
-    <div class="card-header">
-      <h2 class="card-title">Past Assessment Records</h2>
-      <span class="small muted">{{ records | length }} session(s)</span>
+  <div class="page-header" style="margin: 32px 0 16px;">
+    <div>
+      <h2 style="font-size: 24px;">Past check-ins</h2>
+      <p class="small muted" style="margin: 2px 0 0;">Select any check-in to open its full report</p>
     </div>
-    <div style="overflow-x: auto;">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Date (UTC)</th>
-            <th>DASS Form</th>
-            <th>S / A / D Scores</th>
-            <th>SAD Cause &amp; Severity</th>
-            <th>Dreaddit Status &amp; Domain</th>
-            <th>Final Risk</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for rec in records %}
-          <tr>
-            <td class="mono small" data-label="Date (UTC)">{{ rec.created_at[:16].replace("T", " ") }}</td>
-            <td class="small muted" data-label="DASS Form">{{ rec.dass.form_variant }}</td>
-            <td class="mono" data-label="S / A / D Scores">
-              {{ rec.dass.stress_score }} / {{ rec.dass.anxiety_score }} / {{ rec.dass.depression_score }}
-            </td>
-            <td data-label="SAD Cause">{{ rec.sad.predicted_cause }} (<span class="mono">{{ rec.sad.estimated_severity }}/10</span>)</td>
-            <td data-label="Dreaddit">{{ rec.dreaddit.stress_status }} &middot; {{ rec.dreaddit.category_display }}</td>
-            <td data-label="Final Risk">
-              <span class="badge badge-{{ rec.final_risk_level | lower }}">{{ rec.final_risk_level }}</span>
-            </td>
-            <td data-label="Report">
-              <a href="{{ url_for('assessment.view_report', assessment_id=rec.id) }}" class="btn btn-secondary btn-sm">
-                View Report
-              </a>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <span class="small muted">{{ records | length }} session(s)</span>
+  </div>
+
+  <div class="history-record-grid">
+    {% for rec in records %}
+    <a href="{{ url_for('assessment.view_report', assessment_id=rec.id) }}" class="history-record-card">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+        <div>
+          <div class="d" style="font-size: 18px; font-weight: 700;">
+            {{ rec.created_at[:16].replace("T", " ") }} UTC
+          </div>
+          <div class="small muted" style="margin-top: 2px;">
+            {{ rec.dass.form_variant }}
+            {% if rec.get('duration_seconds') is not none %}
+            {% set dur = rec.get('duration_seconds') | int %}
+            &middot; <span class="mono">{% if dur >= 60 %}{{ dur // 60 }}m {{ dur % 60 }}s{% else %}{{ dur }}s{% endif %}</span>
+            {% endif %}
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
+          <span class="badge badge-{{ rec.final_risk_level | lower }}">{{ rec.final_risk_level }}</span>
+          <span style="color: var(--accent); font-size: 22px; line-height: 1;">&rsaquo;</span>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px;">
+        <span class="p sv{{ 0 if rec.dass.stress_score <= 14 else (1 if rec.dass.stress_score <= 18 else (2 if rec.dass.stress_score <= 25 else 3)) }}">Stress {{ rec.dass.stress_score }}</span>
+        <span class="p sv{{ 0 if rec.dass.anxiety_score <= 7 else (1 if rec.dass.anxiety_score <= 9 else (2 if rec.dass.anxiety_score <= 14 else 3)) }}">Anxiety {{ rec.dass.anxiety_score }}</span>
+        <span class="p sv{{ 0 if rec.dass.depression_score <= 9 else (1 if rec.dass.depression_score <= 13 else (2 if rec.dass.depression_score <= 20 else 3)) }}">Depression {{ rec.dass.depression_score }}</span>
+      </div>
+
+      <div class="history-record-meta">
+        <div>
+          <span class="muted">Main cause</span>
+          <div style="font-weight: 600; margin-top: 2px;">{{ rec.sad.predicted_cause }} &middot; {{ rec.sad.estimated_severity }}/10</div>
+        </div>
+        <div>
+          <span class="muted">Text signal</span>
+          <div style="font-weight: 600; margin-top: 2px;">{{ rec.dreaddit.stress_status }} &middot; {{ rec.dreaddit.category_display }}</div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="card card-soft" style="margin-top: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h3 style="font-size: 20px;">Ready for your next check-in?</h3>
+      <div class="muted" style="margin-top: 4px; font-size: 14px;">Checking in every few days helps surface clearer trends.</div>
     </div>
-  </section>
+    <a href="{{ url_for('assessment.assessment_page') }}" class="btn btn-primary">New check-in</a>
+  </div>
   {% endif %}
 </div>
 {% endblock %}

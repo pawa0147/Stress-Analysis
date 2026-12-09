@@ -17,12 +17,22 @@ from flask import (
 auth_bp = Blueprint("auth", __name__)
 
 
+def _safe_next_url(candidate: str | None) -> str | None:
+    if not candidate:
+        return None
+    candidate = candidate.strip()
+    if candidate.startswith("/") and not candidate.startswith("//"):
+        return candidate
+    return None
+
+
 def login_required(view: Callable) -> Callable:
     @wraps(view)
     def wrapped(*args, **kwargs):
         if "user" not in session:
             if request.path.startswith("/api/"):
                 return jsonify({"ok": False, "error": "Authentication required."}), 401
+            session["next_url"] = _safe_next_url(request.full_path.rstrip("?"))
             return redirect(url_for("auth.login_page"))
         return view(*args, **kwargs)
 
@@ -43,6 +53,9 @@ def _auth_context() -> dict:
 def login_page():
     if "user" in session:
         return redirect(url_for("assessment.assessment_page"))
+    next_arg = _safe_next_url(request.args.get("next"))
+    if next_arg:
+        session["next_url"] = next_arg
     return render_template("auth/login.html", **_auth_context())
 
 
@@ -50,6 +63,9 @@ def login_page():
 def signup_page():
     if "user" in session:
         return redirect(url_for("assessment.assessment_page"))
+    next_arg = _safe_next_url(request.args.get("next"))
+    if next_arg:
+        session["next_url"] = next_arg
     return render_template("auth/signup.html", **_auth_context())
 
 
@@ -64,8 +80,10 @@ def create_firebase_session():
     try:
         user = fb.verify_id_token(id_token)
         fb.upsert_user_profile(user)
+        next_url = _safe_next_url(session.pop("next_url", None))
+        session.permanent = True
         session["user"] = user
-        return jsonify({"ok": True, "redirect": url_for("assessment.assessment_page")})
+        return jsonify({"ok": True, "redirect": next_url or url_for("assessment.index")})
     except Exception as exc:
         return jsonify({"ok": False, "error": f"Token verification failed: {exc}"}), 401
 
@@ -74,5 +92,5 @@ def create_firebase_session():
 def logout():
     session.clear()
     if request.method == "POST" and request.is_json:
-        return jsonify({"ok": True, "redirect": url_for("auth.login_page")})
-    return redirect(url_for("auth.login_page"))
+        return jsonify({"ok": True, "redirect": url_for("assessment.index")})
+    return redirect(url_for("assessment.index"))

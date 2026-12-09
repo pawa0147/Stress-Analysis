@@ -68,6 +68,9 @@ function formatAuthError(err) {
     return "This sign-in method is not enabled yet in Firebase Console -> Authentication -> Sign-in method.";
   }
   if (code === "auth/unauthorized-domain") {
+    if (window.location.hostname === "127.0.0.1") {
+      return "Domain '127.0.0.1' is not authorized in Firebase Console. Open http://localhost:" + (window.location.port || "5000") + " instead, or add '127.0.0.1' under Firebase Console -> Authentication -> Settings -> Authorized domains.";
+    }
     return `Domain '${window.location.hostname}' is not authorized in Firebase Console -> Authentication -> Settings -> Authorized domains.`;
   }
   if (code === "auth/popup-closed-by-user") {

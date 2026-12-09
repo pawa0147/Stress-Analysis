@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -9,6 +10,9 @@ load_dotenv(BASE_DIR / ".env")
 class Config:
     SECRET_KEY = os.getenv("FLASK_SECRET_KEY", "dev-stress-analysis-secret-change-me")
     DEBUG = os.getenv("FLASK_DEBUG", "false").lower() == "true"
+    PERMANENT_SESSION_LIFETIME = timedelta(days=30)
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
 
     BASE_DIR = BASE_DIR
     SAVED_MODELS_DIR = BASE_DIR / "saved_models"

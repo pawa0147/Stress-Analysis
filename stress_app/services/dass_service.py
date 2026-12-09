@@ -57,6 +57,51 @@ DASS42_ITEMS: list[dict[str, Any]] = [
 
 ITEM_MAP: dict[int, dict[str, Any]] = {item["id"]: item for item in DASS42_ITEMS}
 
+DASS42_EXPLANATIONS: dict[int, str] = {
+    1: "Did small, everyday things bother or upset you quickly? (लहानसहान गोष्टींवरूनही पटकन राग किंवा वाईट वाटले का?)",
+    2: "Did your mouth feel dry even when you were not thirsty? (तहान नसतानाही तोंड कोरडे पडल्यासारखे वाटले का?)",
+    3: "Did you feel like you couldn't feel happy or positive at all? (मनात कोणतीही सकारात्मक किंवा आनंदाची भावना उरली नाही असे वाटले का?)",
+    4: "Did you feel short of breath or breathe fast even without heavy exercise? (कोणतेही कष्टाचे काम न करता दम लागल्यासारखे किंवा श्वास वेगाने चालल्यासारखे वाटले का?)",
+    5: "Was it hard to gather energy or motivation to start your daily work? (रोजची कामे सुरू करण्यासाठी अंगात उत्साह किंवा इच्छाशक्तीच उरली नाही असे वाटले का?)",
+    6: "Did you react much more strongly than a situation actually needed? (एखाद्या सामान्य परिस्थितीवर गरजेपेक्षा जास्त तीव्र प्रतिक्रिया दिली का?)",
+    7: "Did your legs or body feel shaky or weak? (पाय थरथरत आहेत किंवा अंग गळून गेल्यासारखे वाटले का?)",
+    8: "Was it hard for you to relax and feel comfortable? (मनाला आणि शरीराला आराम देणे किंवा शांत बसणे कठीण वाटले का?)",
+    9: "Were you in situations that made you so nervous that you felt huge relief when they ended? (एखाद्या प्रसंगी इतकी भीती किंवा दडपण आले का की तो प्रसंग संपल्यावर मोठा श्वास सोडला?)",
+    10: "Did you feel there was nothing good or exciting waiting for you ahead? (पुढच्या आयुष्यात काहीच चांगले घडणार नाही असे वाटले का?)",
+    11: "Did you get upset, hurt, or irritated very easily? (तुम्हाला खूप लवकर मनस्ताप किंवा चिडचिड झाली का?)",
+    12: "Did you feel tense inside, as if you were spending too much nervous energy? (मन सतत अस्वस्थ राहून खूप मानसिक ताण खर्च होतोय असे वाटले का?)",
+    13: "Did you feel sad, heavy-hearted, or low? (मन उदास, खिन्न किंवा नाराज वाटले का?)",
+    14: "Did you lose patience quickly when stuck in traffic, a lift, or waiting for someone? (ट्रॅफिक, लिफ्ट किंवा कोणाची वाट पाहताना लगेच संयम सुटला का?)",
+    15: "Did you feel dizzy or like you might faint? (चक्कर आल्यासारखे किंवा भोवळ येण्यासारखे वाटले का?)",
+    16: "Did you lose interest in almost everything around you? (आजूबाजूच्या जवळपास सर्वच गोष्टींमधला रस कमी झाला असे वाटले का?)",
+    17: "Did you feel that you don't have much value as a person? (आपली स्वतःची किंमत किंवा महत्त्व कमी आहे असे वाटले का?)",
+    18: "Did you feel overly sensitive or easily offended by what others said? (इतरांच्या बोलण्यावरून लगेच राग येणे किंवा मन दुखावले जाणे असे झाले का?)",
+    19: "Did your palms or body sweat noticeably even in cool weather without exercise? (उष्णता किंवा व्यायाम नसतानाही हातांना किंवा शरीराला घाम आला का?)",
+    20: "Did you feel scared or fearful even when there was no clear reason? (कोणतेही ठोस कारण नसतानाही मनात भीती वाटली का?)",
+    21: "Did you feel like life wasn't worth the effort? (आयुष्य जगण्यात काहीच अर्थ नाही असे वाटले का?)",
+    22: "Was it hard to calm down and switch off after a busy or stressful day? (दिवसभराच्या कामानंतर किंवा ताणानंतर मन शांत करणे कठीण गेले का?)",
+    23: "Did you feel tightness in your throat or difficulty swallowing? (घशात आवळल्यासारखे वाटणे किंवा गिळायला त्रास होणे असे झाले का?)",
+    24: "Did things you normally like stop giving you any enjoyment? (नेहमी आवडणाऱ्या गोष्टी करूनही काहीच आनंद मिळाला नाही का?)",
+    25: "Could you feel your heart beating fast or pounding even while resting? (शांत बसलेले असतानाही हृदयाचे ठोके वेगाने पडत आहेत असे जाणवले का?)",
+    26: "Did you feel low, gloomy, or down-hearted? (मन खूप खचलेले किंवा उदास वाटले का?)",
+    27: "Did you feel easily annoyed or irritable with people around you? (आजूबाजूच्या लोकांवर विनाकारण चिडचिड झाली का?)",
+    28: "Did you feel like you were about to panic or lose control? (अचानक खूप घाबरल्यासारखे किंवा गोंधळून गेल्यासारखे वाटले का?)",
+    29: "Did it take you a long time to calm down after something upset you? (एखाद्या गोष्टीचा राग किंवा त्रास झाल्यावर स्वतःला शांत करायला खूप वेळ लागला का?)",
+    30: "Were you worried that even a small, unfamiliar task would confuse or overwhelm you? (एखादे छोटे पण नवीन काम करताना आपण गोंधळून जाऊ अशी भीती वाटली का?)",
+    31: "Did you feel unable to get excited or enthusiastic about anything? (कोणत्याच गोष्टीबद्दल उत्साह किंवा उमेद वाटत नव्हती का?)",
+    32: "Did you get annoyed when someone or something interrupted what you were doing? (तुम्ही काम करत असताना कोणी अडथळा आणला तर खूप राग आला का?)",
+    33: "Did you feel continuously tense, restless, or on edge? (मन आणि शरीर सतत तणावाखाली किंवा अस्वस्थ आहे असे वाटले का?)",
+    34: "Did you feel useless or worthless? (आपण काहीच कामाचे नाही असे वाटले का?)",
+    35: "Did you feel very impatient with anything that slowed down your work? (तुमच्या कामात अडथळा आणणाऱ्या कोणत्याही गोष्टीचा तुम्हाला तिटकारा वाटला का?)",
+    36: "Did you feel deeply terrified or extremely frightened? (खूप जास्त भीती किंवा दहशत वाटल्यासारखे झाले का?)",
+    37: "Did you feel there is no hope or positive future ahead? (भविष्यात काहीच चांगले दिसेनासे झाले आहे असे वाटले का?)",
+    38: "Did life feel empty or meaningless? (आयुष्य निरर्थक किंवा रिकामे वाटले का?)",
+    39: "Did you feel restless, agitated, or unable to sit calmly? (मनात खूप अस्वस्थता आणि घालमेल होत आहे असे वाटले का?)",
+    40: "Were you worried about panicking or looking foolish in front of others? (लोकांसमोर आपली फजिती होईल किंवा आपण घाबरून जाऊ अशी काळजी वाटली का?)",
+    41: "Did your hands or fingers shake or tremble? (तुमचे हात किंवा बोटे थरथर कापत होते का?)",
+    42: "Was it hard to start doing tasks even when you knew you should? (काम करायचे आहे हे माहीत असूनही ते सुरू करायला खूप जड गेले का?)",
+}
+
 FORM_A_IDS: list[int] = [
     22, 2, 3, 4, 42, 6, 41, 12, 40, 10, 39, 8, 26, 35, 28, 31, 17, 18, 25, 20, 38
 ]
@@ -132,7 +177,10 @@ def select_dass_questions(
         rng.shuffle(selected_ids)
         form_variant = "Rotated Stratified DASS-42 (21-Item)"
 
-    questions = [ITEM_MAP[item_id] for item_id in selected_ids]
+    questions = [
+        {**ITEM_MAP[item_id], "help": DASS42_EXPLANATIONS.get(item_id, "")}
+        for item_id in selected_ids
+    ]
     return {
         "form_variant": form_variant,
         "item_ids": selected_ids,
