@@ -11,17 +11,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const partQMeta = document.getElementById("part-q-meta");
   const progressText = document.getElementById("dass-progress");
   const mobTotalText = document.getElementById("mobile-total-answered");
-  const timerEls = [
-    document.getElementById("test-timer"),
-    document.getElementById("mobile-test-timer"),
-    document.getElementById("context-test-timer"),
-  ].filter(Boolean);
   const segEls = Array.from(document.querySelectorAll("#part-segments .checkin-seg"));
   const qStage = document.getElementById("question-stage");
   const qTextEl = document.getElementById("current-q-text");
+  const helpBtn = document.getElementById("q-help-btn");
+  const helpBox = document.getElementById("question-help-box");
+  const helpEnEl = document.getElementById("q-help-en");
+  const helpMrEl = document.getElementById("q-help-mr");
   const optBtns = Array.from(document.querySelectorAll(".checkin-opt-btn"));
 
-  const backIntroLink = document.getElementById("q-back-intro");
   const backBtn = document.getElementById("q-back-btn");
   const waitPill = document.getElementById("q-wait-pill");
   const nextBtn = document.getElementById("q-next-btn");
@@ -31,7 +29,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const flashSub = document.getElementById("flash-sub");
   const flashBar = document.getElementById("flash-bar");
 
-  const contextBackBtn = document.getElementById("context-back-btn");
   const contextTabStatus = document.getElementById("context-tab-status");
   const errorBox = document.getElementById("form-error");
   const textArea = document.getElementById("stress-text");
@@ -51,6 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
     id: card.dataset.itemId,
     part: Number(card.dataset.part),
     text: card.dataset.text,
+    help: card.dataset.help || "",
   }));
 
   let qIndex = 0;
@@ -58,25 +56,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let stageTimerIds = [];
   const startTimeMs = Date.now();
 
-  function formatElapsed(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  }
-
   function getElapsedSeconds() {
     return Math.max(1, Math.round((Date.now() - startTimeMs) / 1000));
   }
-
-  function updateTimers() {
-    const label = formatElapsed(Math.floor((Date.now() - startTimeMs) / 1000));
-    timerEls.forEach((el) => {
-      el.textContent = label;
-    });
-  }
-
-  const timerInterval = setInterval(updateTimers, 1000);
-  updateTimers();
 
   function showError(msg) {
     errorBox.textContent = msg;
@@ -166,8 +148,26 @@ document.addEventListener("DOMContentLoaded", () => {
     const partNum = Math.floor(qIndex / 7) + 1;
     const posInPart = (qIndex % 7) + 1;
 
-    partQMeta.textContent = `Part ${partNum} of 3 · Question ${posInPart} of 7`;
+    partQMeta.textContent = `Question ${posInPart} of 7`;
     qTextEl.textContent = q.text;
+
+    if (helpBox && helpBtn && helpEnEl && helpMrEl) {
+      if (animate) {
+        helpBox.classList.add("hidden");
+        helpBtn.setAttribute("aria-expanded", "false");
+        helpBtn.classList.remove("active");
+      }
+      const match = q.help.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+      if (match) {
+        helpEnEl.textContent = match[1].trim();
+        helpMrEl.textContent = match[2].trim();
+        helpMrEl.classList.remove("hidden");
+      } else {
+        helpEnEl.textContent = q.help;
+        helpMrEl.textContent = "";
+        helpMrEl.classList.add("hidden");
+      }
+    }
 
     if (animate && qStage) {
       qStage.style.animation = "none";
@@ -189,12 +189,10 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.classList.toggle("selected", btn.dataset.val === currentVal);
     });
 
-    // Back button visibility
-    if (qIndex === 0) {
-      backIntroLink.classList.remove("hidden");
+    // Back button only allowed within the current part (never back to a completed part)
+    if (posInPart === 1) {
       backBtn.classList.add("hidden");
     } else {
-      backIntroLink.classList.add("hidden");
       backBtn.classList.remove("hidden");
     }
 
@@ -203,9 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
       waitPill.classList.add("hidden");
       nextBtn.classList.remove("hidden");
       answerHint.classList.add("hidden");
-      if (qIndex === questions.length - 1) {
-        nextBtn.textContent = "Continue to written reflection";
-      } else if (posInPart === 7) {
+      if (posInPart === 7) {
         nextBtn.textContent = `Finish Part ${partNum}`;
       } else {
         nextBtn.textContent = "Next";
@@ -219,19 +215,19 @@ document.addEventListener("DOMContentLoaded", () => {
     updateProgressUI();
   }
 
-  function showPartFlash(completedPart, nextIdx) {
+  function showPartFlash(completedPart, onComplete) {
     dassActiveView.classList.add("hidden");
     partFlashView.classList.remove("hidden");
     flashTitle.textContent = `Part ${completedPart} complete`;
-    flashSub.textContent = `Taking you to Part ${completedPart + 1} of 3`;
+    flashSub.textContent =
+      completedPart < 3
+        ? `Taking you to Part ${completedPart + 1} of 3`
+        : "Taking you to Written reflection";
     flashBar.style.width = "0%";
     requestAnimationFrame(() => {
       flashBar.style.width = "100%";
     });
-    setTimeout(() => {
-      qIndex = nextIdx;
-      renderQuestion(true);
-    }, 1050);
+    setTimeout(onComplete, 1050);
   }
 
   function showContextStep() {
@@ -242,6 +238,15 @@ document.addEventListener("DOMContentLoaded", () => {
     contextView.classList.remove("hidden");
     updateProgressUI();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  if (helpBtn && helpBox) {
+    helpBtn.addEventListener("click", () => {
+      const willOpen = helpBox.classList.contains("hidden");
+      helpBox.classList.toggle("hidden", !willOpen);
+      helpBtn.setAttribute("aria-expanded", String(willOpen));
+      helpBtn.classList.toggle("active", willOpen);
+    });
   }
 
   optBtns.forEach((btn) => {
@@ -255,10 +260,26 @@ document.addEventListener("DOMContentLoaded", () => {
   nextBtn.addEventListener("click", () => {
     const partNum = Math.floor(qIndex / 7) + 1;
     const posInPart = (qIndex % 7) + 1;
-    if (qIndex === questions.length - 1) {
-      showContextStep();
-    } else if (posInPart === 7) {
-      showPartFlash(partNum, qIndex + 1);
+    if (posInPart === 7) {
+      // Ensure all 7 questions in current part are answered before advancing
+      const partStart = (partNum - 1) * 7;
+      for (let i = partStart; i < partStart + 7; i++) {
+        if (getSelectedValue(questions[i].id) === null) {
+          qIndex = i;
+          renderQuestion(true);
+          showError("Please answer all 7 questions in this part before continuing.");
+          return;
+        }
+      }
+      if (qIndex === questions.length - 1) {
+        showPartFlash(3, () => showContextStep());
+      } else {
+        const nextIdx = qIndex + 1;
+        showPartFlash(partNum, () => {
+          qIndex = nextIdx;
+          renderQuestion(true);
+        });
+      }
     } else {
       qIndex += 1;
       renderQuestion(true);
@@ -266,29 +287,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   backBtn.addEventListener("click", () => {
-    if (qIndex > 0) {
+    const posInPart = (qIndex % 7) + 1;
+    if (posInPart > 1) {
       qIndex -= 1;
       renderQuestion(true);
     }
-  });
-
-  contextBackBtn.addEventListener("click", () => {
-    qIndex = questions.length - 1;
-    renderQuestion(true);
-  });
-
-  // Allow clicking sidebar steps to jump to completed or current parts
-  sideTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const target = Number(tab.dataset.stepTab);
-      if (target === 3) {
-        const allDassAnswered = questions.every((q) => getSelectedValue(q.id) !== null);
-        if (allDassAnswered) showContextStep();
-        return;
-      }
-      qIndex = target * 7;
-      renderQuestion(true);
-    });
   });
 
   textArea.addEventListener("input", () => {
@@ -356,7 +359,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     runBtn.disabled = true;
-    clearInterval(timerInterval);
     const durationSeconds = getElapsedSeconds();
     startProcessingOverlay();
 

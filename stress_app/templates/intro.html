@@ -4,33 +4,33 @@
 {% block content %}
 <div class="page-wrap">
   <div class="intro-grid">
-    <div>
+    <div class="intro-left">
       <div class="page-kicker">New test</div>
       <h1 class="page-title" style="font-size: clamp(32px, 4.2vw, 46px);">Before you begin</h1>
-      <p class="page-subtitle" style="font-size: 18px; margin-bottom: 28px;">
-        No right or wrong answers.
+      <p class="page-subtitle" style="font-size: 17px; margin: 10px 0 28px;">
+        Answer honestly — there are no right or wrong answers.
       </p>
 
       <div class="intro-points">
         <div class="intro-point">
           <span class="intro-dot" aria-hidden="true"></span>
           <div>
-            <b>3 parts</b>
-            <div class="muted">7 questions each, rotated across visits.</div>
+            <b>3 focused parts</b>
+            <div class="muted">7 questions each, rotated across visits to prevent repetition.</div>
           </div>
         </div>
         <div class="intro-point">
           <span class="intro-dot" aria-hidden="true"></span>
           <div>
             <b>About 4 minutes</b>
-            <div class="muted">Short guided steps with a brief reflection at the end.</div>
+            <div class="muted">One question at a time with a brief written reflection at the end.</div>
           </div>
         </div>
         <div class="intro-point">
           <span class="intro-dot" aria-hidden="true"></span>
           <div>
             <b>Every question counts</b>
-            <div class="muted">Answer all 7 in each part to continue.</div>
+            <div class="muted">Answer all 7 in each part to move forward.</div>
           </div>
         </div>
         <div class="intro-point">
@@ -48,25 +48,37 @@
       </div>
     </div>
 
-    <div class="card" style="margin-bottom: 0;">
-      <h2 class="card-title" style="font-size: 20px;">How to answer</h2>
-      <p class="small muted" style="margin: 4px 0 12px;">Think about the past week.</p>
+    <div class="card intro-scale-card">
+      <h2 class="card-title" style="font-size: 21px;">How to answer</h2>
+      <p class="small muted" style="margin: 4px 0 16px;">Rate how much each statement applied to you over the past week.</p>
 
       <div class="intro-scale-row">
         <span class="intro-scale-num">0</span>
-        <span>Not at all</span>
+        <div>
+          <div style="font-weight: 600;">Not at all</div>
+          <div class="small muted">Did not apply to me</div>
+        </div>
       </div>
       <div class="intro-scale-row">
         <span class="intro-scale-num">1</span>
-        <span>Some of the time</span>
+        <div>
+          <div style="font-weight: 600;">Some of the time</div>
+          <div class="small muted">Applied to some degree</div>
+        </div>
       </div>
       <div class="intro-scale-row">
         <span class="intro-scale-num">2</span>
-        <span>A good part of the time</span>
+        <div>
+          <div style="font-weight: 600;">A good part of the time</div>
+          <div class="small muted">Applied to a considerable degree</div>
+        </div>
       </div>
-      <div class="intro-scale-row">
+      <div class="intro-scale-row" style="padding-bottom: 0;">
         <span class="intro-scale-num">3</span>
-        <span>Most of the time</span>
+        <div>
+          <div style="font-weight: 600;">Most of the time</div>
+          <div class="small muted">Applied very much or most of the time</div>
+        </div>
       </div>
     </div>
   </div>

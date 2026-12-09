@@ -15,7 +15,7 @@
         Side-by-side validation metrics across Classical NLP and Keras Deep Learning models.
       </p>
     </div>
-    <a href="{{ url_for('assessment.assessment_page') }}" class="btn btn-primary btn-sm">Run screening</a>
+    <a href="{{ url_for('assessment.assessment_page') }}" class="btn btn-primary btn-sm hide-on-mobile">Run screening</a>
   </div>
 
   {% if not benchmarks %}
@@ -26,8 +26,8 @@
   {% else %}
   <!-- Task Selector Tabs -->
   <div class="eval-tabs" role="tablist" aria-label="Evaluation Tasks">
-    <button type="button" class="eval-tab-btn active" data-task="sad_cause">Stage 2 &middot; SAD Cause (9-Class)</button>
-    <button type="button" class="eval-tab-btn" data-task="sad_severity">Stage 2 &middot; SAD Severity</button>
+    <button type="button" class="eval-tab-btn active" data-task="sad_cause">Stage 2A &middot; SAD Cause (9-Class)</button>
+    <button type="button" class="eval-tab-btn" data-task="sad_severity">Stage 2B &middot; SAD Severity</button>
     <button type="button" class="eval-tab-btn" data-task="dreaddit_stress">Stage 3A &middot; Dreaddit Stress</button>
     <button type="button" class="eval-tab-btn" data-task="dreaddit_category">Stage 3B &middot; Dreaddit Domain</button>
   </div>
@@ -35,9 +35,10 @@
   <!-- Active Task Summary Banner -->
   <div class="card" style="padding: 20px 24px;">
     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
-      <div>
+      <div style="min-width: 0; flex: 1 1 260px;">
         <div class="small muted" id="task-dataset-label"></div>
         <h2 class="card-title" id="task-title-label" style="margin-top: 4px;"></h2>
+        <div class="small muted" id="task-classes-label" style="margin-top: 6px; line-height: 1.5; overflow-wrap: break-word;"></div>
       </div>
       <span class="badge badge-winner" id="task-winner-badge"></span>
     </div>

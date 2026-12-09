@@ -35,12 +35,12 @@ def build_final_report(
     sad_sev_norm = min(1.0, float(sad.get("estimated_severity", 0.0)) / 10.0)
     dreaddit_prob_norm = min(1.0, float(dreaddit.get("stress_probability", 0.0)) / 100.0)
 
-    stage1_points = round(45.0 * (0.65 * dass_stress_norm + 0.35 * dass_max_norm), 1)
-    stage2_points = round(25.0 * sad_sev_norm, 1)
-    stage3_points = round(30.0 * dreaddit_prob_norm, 1)
+    stage1_points = round(42.0 * (0.65 * dass_stress_norm + 0.35 * dass_max_norm), 1)
+    stage2_points = round(23.0 * sad_sev_norm, 1)
+    stage3_points = round(27.0 * dreaddit_prob_norm, 1)
     stage4_adjustment = 8.0 if longterm.get("chronic_stress_flag") else 0.0
 
-    composite = min(100.0, stage1_points + stage2_points + stage3_points + stage4_adjustment)
+    composite = min(100.0, max(0.0, stage1_points + stage2_points + stage3_points + stage4_adjustment))
     risk_score = round(composite, 1)
 
     severe_dass = any(
@@ -100,12 +100,13 @@ def build_final_report(
         "composite_risk_score": risk_score,
         "score_breakdown": {
             "stage1_dass_points": stage1_points,
-            "stage1_dass_max": 45.0,
+            "stage1_dass_max": 42.0,
             "stage2_sad_points": stage2_points,
-            "stage2_sad_max": 25.0,
+            "stage2_sad_max": 23.0,
             "stage3_dreaddit_points": stage3_points,
-            "stage3_dreaddit_max": 30.0,
+            "stage3_dreaddit_max": 27.0,
             "stage4_chronic_adjustment": stage4_adjustment,
+            "stage4_chronic_max": 8.0,
         },
         "narrative_summary": narrative,
         "recommendations": recommendations,

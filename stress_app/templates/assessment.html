@@ -59,10 +59,7 @@
     <div class="checkin-mobile-progress">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <span class="small muted">Session #{{ visit_number }}</span>
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <span class="mono small muted" id="mobile-test-timer" title="Elapsed time">00:00</span>
-          <span class="small muted" id="mobile-total-answered">0 of {{ dass_bundle.questions | length }}</span>
-        </div>
+        <span class="small muted" id="mobile-total-answered">0 of {{ dass_bundle.questions | length }}</span>
       </div>
       <div class="checkin-mobile-bars">
         <div class="checkin-mobile-bar-item active" data-mob-step="0">
@@ -90,7 +87,7 @@
       <!-- Hidden backing radio inputs for all 21 DASS questions -->
       <div class="hidden" aria-hidden="true">
         {% for q in dass_bundle.questions %}
-        <div class="question-card" data-item-id="{{ q.id }}" data-index="{{ loop.index0 }}" data-part="{{ loop.index0 // 7 }}" data-text="{{ q.text }}">
+        <div class="question-card" data-item-id="{{ q.id }}" data-index="{{ loop.index0 }}" data-part="{{ loop.index0 // 7 }}" data-text="{{ q.text }}" data-help="{{ q.help }}">
           {% for opt in dass_bundle.rating_options %}
           <input type="radio" name="dass_{{ q.id }}" value="{{ opt.value }}">
           {% endfor %}
@@ -106,22 +103,33 @@
       <!-- Active Single-Question View (Steps 0-2) -->
       <div id="dass-active-view" style="display: flex; flex-direction: column; flex: 1;">
         <div class="checkin-top-meta">
-          <span id="part-q-meta">Part 1 of 3 &middot; Question 1 of 7</span>
-          <div style="display: flex; align-items: center; gap: 12px;">
-            <span id="dass-progress">0 of {{ dass_bundle.questions | length }} answered</span>
-            <span class="p mono" id="test-timer" style="font-size: 12px; padding: 3px 10px;" title="Time elapsed">00:00</span>
-          </div>
+          <span id="part-q-meta">Question 1 of 7</span>
+          <span id="dass-progress" class="checkin-desktop-only">0 of {{ dass_bundle.questions | length }} answered</span>
         </div>
 
-        <div class="checkin-segs" id="part-segments">
+        <div class="checkin-segs checkin-desktop-only" id="part-segments">
           {% for _ in range(7) %}
           <i class="checkin-seg"></i>
           {% endfor %}
         </div>
 
         <div id="question-stage" class="checkin-q-stage">
-          <h1 class="checkin-q-title" id="current-q-text"></h1>
-          <p class="checkin-q-sub">How much did this apply to you over the past week?</p>
+          <div class="checkin-q-head">
+            <h1 class="checkin-q-title" id="current-q-text"></h1>
+            <button type="button" class="checkin-info-btn" id="q-help-btn" aria-label="Explain this question in simple language" aria-expanded="false" title="Easy explanation">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"></circle>
+                <circle cx="12" cy="7.5" r="1.35" fill="currentColor"></circle>
+                <path d="M12 11v6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div id="question-help-box" class="checkin-help-box hidden">
+            <div class="checkin-help-label">In simple words</div>
+            <div id="q-help-en" class="checkin-help-en"></div>
+            <div id="q-help-mr" class="checkin-help-mr"></div>
+          </div>
 
           <div class="checkin-options-grid" id="rating-options-grid" role="radiogroup" aria-label="Question rating">
             {% set short_labels = ["Not at all", "Some degree", "Considerable", "Very much"] %}
@@ -136,7 +144,6 @@
 
         <div class="checkin-footer">
           <div>
-            <a href="{{ url_for('assessment.intro_page') }}" id="q-back-intro" class="checkin-back-link">Back</a>
             <button type="button" id="q-back-btn" class="checkin-back-link hidden">Back</button>
           </div>
 
@@ -167,10 +174,7 @@
         <div class="checkin-context-wrap">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
             <span class="stage-tag stage-tag-slate">Context</span>
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <span class="small muted">Step 4 of 4</span>
-              <span class="p mono" id="context-test-timer" style="font-size: 12px; padding: 3px 10px;" title="Time elapsed">00:00</span>
-            </div>
+            <span class="small muted">Step 4 of 4</span>
           </div>
 
           <h1 style="font-size: clamp(28px, 4vw, 40px); line-height: 1.1;">What has been on your mind lately?</h1>
@@ -199,10 +203,7 @@
             </div>
           </div>
 
-          <div class="wizard-footer" style="border-top: 0; padding-top: 8px;">
-            <button type="button" class="btn btn-secondary" id="context-back-btn">
-              &larr; Back
-            </button>
+          <div class="wizard-footer" style="border-top: 0; padding-top: 8px; justify-content: flex-end;">
             <button type="submit" class="btn btn-primary" id="run-btn" {% if not models_ready %}disabled{% endif %}>
               Analyze and see report
             </button>

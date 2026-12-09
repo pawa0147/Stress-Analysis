@@ -6,9 +6,10 @@
   <!-- HERO SECTION -->
   <section class="home-hero-grid">
     <div>
-      <h1 class="home-hero-title">How are you feeling today?</h1>
+      <div class="page-kicker">Clinical and NLP screening</div>
+      <h1 class="home-hero-title">Understand your stress, one calm step at a time.</h1>
       <p class="home-hero-sub">
-        A 4-minute check-in and one clear report.
+        Check in with yourself in about four minutes. We turn your answers into one clear report and show how things change over time.
       </p>
       <div class="home-hero-actions">
         <a href="{{ url_for('assessment.intro_page') }}" class="btn btn-primary btn-lg">Start a new test</a>
@@ -77,28 +78,28 @@
       <span class="home-step-badge">1</span>
       <h3 style="font-size: 18px; margin-top: 14px;">Adaptive DASS-42 check-in</h3>
       <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
-        Three short parts, rotated each visit.
+        Three focused parts of 7 questions, rotated across visits to prevent repetition.
       </p>
     </div>
     <div class="card" style="padding: 24px; margin-bottom: 0;">
       <span class="home-step-badge">2</span>
       <h3 style="font-size: 18px; margin-top: 14px;">Cause analysis</h3>
       <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
-        Finds your main stressor.
+        Finds your main stressor, its severity, and the area of life it comes from, using your own words.
       </p>
     </div>
     <div class="card" style="padding: 24px; margin-bottom: 0;">
       <span class="home-step-badge">3</span>
       <h3 style="font-size: 18px; margin-top: 14px;">Stress domain</h3>
       <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
-        Places it in an area of life.
+        Reads your text to place your stress in an area such as anxiety, trauma, or finances.
       </p>
     </div>
     <div class="card" style="padding: 24px; margin-bottom: 0;">
       <span class="home-step-badge">4</span>
       <h3 style="font-size: 18px; margin-top: 14px;">Long-term trends</h3>
       <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
-        Tracks changes over time.
+        Tracks recurring causes, score changes, and chronic stress over time.
       </p>
     </div>
   </div>
@@ -109,19 +110,19 @@
     <div class="card card-soft" style="padding: 22px; margin-bottom: 0;">
       <h3 style="font-size: 18px;">About 4 minutes</h3>
       <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
-        Three short parts and one reflection.
+        Three short parts, one question at a time, with a live timer to track completion.
       </p>
     </div>
     <div class="card card-soft" style="padding: 22px; margin-bottom: 0;">
       <h3 style="font-size: 18px;">Private to your account</h3>
       <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
-        Only you can see your history.
+        Your history is stored privately under your account and only used to show your own trends.
       </p>
     </div>
     <div class="card card-soft" style="padding: 22px; margin-bottom: 0;">
       <h3 style="font-size: 18px;">Not a medical diagnosis</h3>
       <p class="muted" style="font-size: 14px; line-height: 1.55; margin: 6px 0 0;">
-        For self-reflection. Not a diagnosis.
+        An automated screening summary for self-reflection and learning. It does not replace professional care.
       </p>
     </div>
   </div>
@@ -132,14 +133,14 @@
     <a href="{{ url_for('history.history_page') }}" class="home-explore-card">
       <div>
         <h3 style="font-size: 18px;">History and trends</h3>
-        <div class="muted" style="font-size: 14px; margin-top: 4px;">Scores and past reports.</div>
+        <div class="muted" style="font-size: 14px; margin-top: 4px;">See your scores, causes, and past reports.</div>
       </div>
       <span class="home-explore-arrow">&rsaquo;</span>
     </a>
     <a href="{{ url_for('history.models_page') }}" class="home-explore-card">
       <div>
         <h3 style="font-size: 18px;">Model evaluation</h3>
-        <div class="muted" style="font-size: 14px; margin-top: 4px;">How the models compare.</div>
+        <div class="muted" style="font-size: 14px; margin-top: 4px;">Compare Classical ML and Deep Learning benchmarks.</div>
       </div>
       <span class="home-explore-arrow">&rsaquo;</span>
     </a>

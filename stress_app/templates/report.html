@@ -15,28 +15,31 @@
 {% set ring_circ = 527.8 %}
 {% set ring_fill = (ring_circ * (report.composite_risk_score | float) / 100.0) | round(1) %}
 
-{% set s1_pts = report.score_breakdown.stage1_dass_points if report.score_breakdown else (45.0 * (0.65 * (dass.stress_score / 42.0) + 0.35 * (dass.stress_score / 42.0))) | round(1) %}
-{% set s2_pts = report.score_breakdown.stage2_sad_points if report.score_breakdown else (25.0 * (sad.estimated_severity / 10.0)) | round(1) %}
-{% set s3_pts = report.score_breakdown.stage3_dreaddit_points if report.score_breakdown else (30.0 * (dreaddit.stress_probability / 100.0)) | round(1) %}
-{% set s4_adj = report.score_breakdown.stage4_chronic_adjustment if report.score_breakdown else (8.0 if longterm.chronic_stress_flag else 0.0) %}
+{% set s1_max = report.score_breakdown.get('stage1_dass_max', 42.0) if report.score_breakdown else 42.0 %}
+{% set s2_max = report.score_breakdown.get('stage2_sad_max', 23.0) if report.score_breakdown else 23.0 %}
+{% set s3_max = report.score_breakdown.get('stage3_dreaddit_max', 27.0) if report.score_breakdown else 27.0 %}
+{% set s4_max = report.score_breakdown.get('stage4_chronic_max', 8.0) if report.score_breakdown else 8.0 %}
+{% set s1_pts = report.score_breakdown.stage1_dass_points if report.score_breakdown else (s1_max * (dass.stress_score / 42.0)) | round(1) %}
+{% set s2_pts = report.score_breakdown.stage2_sad_points if report.score_breakdown else (s2_max * (sad.estimated_severity / 10.0)) | round(1) %}
+{% set s3_pts = report.score_breakdown.stage3_dreaddit_points if report.score_breakdown else (s3_max * (dreaddit.stress_probability / 100.0)) | round(1) %}
+{% set s4_adj = report.score_breakdown.stage4_chronic_adjustment if report.score_breakdown else (s4_max if longterm.chronic_stress_flag else 0.0) %}
 
 <div class="page-wrap">
   <div class="page-header">
     <div>
       <div class="page-kicker">4-Stage Evaluation Output</div>
       <h1 class="page-title">Your report</h1>
-      <p class="page-subtitle">
-        Check-in <span class="mono">#{{ longterm.visit_number }}</span> &middot;
-        <span class="mono">{{ record.created_at[:19].replace("T", " ") }} UTC</span> &middot;
-        {{ dass.form_variant }}
+      <div class="report-meta-chips">
+        <span class="report-meta-chip mono">Check-in #{{ longterm.visit_number }}</span>
+        <span class="report-meta-chip mono">{{ record.created_at[:16].replace("T", " ") }} UTC</span>
+        <span class="report-meta-chip">{{ dass.form_variant }}</span>
         {% if record.get('duration_seconds') is not none %}
         {% set dur = record.get('duration_seconds') | int %}
-        &middot; Completed in <span class="mono">{% if dur >= 60 %}{{ dur // 60 }}m {{ dur % 60 }}s{% else %}{{ dur }}s{% endif %}</span>
+        <span class="report-meta-chip mono">Completed in {% if dur >= 60 %}{{ dur // 60 }}m {{ dur % 60 }}s{% else %}{{ dur }}s{% endif %}</span>
         {% endif %}
-      </p>
+      </div>
     </div>
     <div class="no-print report-actions">
-      <a href="{{ url_for('history.models_page') }}" class="btn btn-secondary btn-sm">Model evaluation</a>
       <button type="button" class="btn btn-secondary btn-sm" id="open-export-modal-btn">Export</button>
       <a href="{{ url_for('assessment.assessment_page') }}" class="btn btn-primary btn-sm">New test</a>
     </div>
@@ -78,34 +81,34 @@
 
         <div class="score-breakdown-row">
           <div class="score-breakdown-head">
-            <span>DASS psychometrics (45%)</span>
-            <b class="mono">{{ s1_pts }} of 45</b>
+            <span>DASS psychometrics ({{ s1_max | int }}%)</span>
+            <b class="mono">{{ s1_pts }} of {{ s1_max | int }}</b>
           </div>
-          <div class="b"><i style="width: {{ ((s1_pts / 45.0) * 100) | round(1) }}%;"></i></div>
+          <div class="b"><i style="width: {{ ((s1_pts / s1_max) * 100) | round(1) }}%;"></i></div>
         </div>
 
         <div class="score-breakdown-row">
           <div class="score-breakdown-head">
-            <span>Cause severity (25%)</span>
-            <b class="mono">{{ s2_pts }} of 25</b>
+            <span>Cause severity ({{ s2_max | int }}%)</span>
+            <b class="mono">{{ s2_pts }} of {{ s2_max | int }}</b>
           </div>
-          <div class="b"><i style="width: {{ ((s2_pts / 25.0) * 100) | round(1) }}%; background: var(--cobalt);"></i></div>
+          <div class="b"><i style="width: {{ ((s2_pts / s2_max) * 100) | round(1) }}%; background: var(--cobalt);"></i></div>
         </div>
 
         <div class="score-breakdown-row">
           <div class="score-breakdown-head">
-            <span>Text stress signal (30%)</span>
-            <b class="mono">{{ s3_pts }} of 30</b>
+            <span>Text stress signal ({{ s3_max | int }}%)</span>
+            <b class="mono">{{ s3_pts }} of {{ s3_max | int }}</b>
           </div>
-          <div class="b"><i style="width: {{ ((s3_pts / 30.0) * 100) | round(1) }}%; background: var(--plum);"></i></div>
+          <div class="b"><i style="width: {{ ((s3_pts / s3_max) * 100) | round(1) }}%; background: var(--plum);"></i></div>
         </div>
 
         <div class="score-breakdown-row">
           <div class="score-breakdown-head">
-            <span>Long-term adjustment</span>
-            <b class="mono">+{{ s4_adj }}</b>
+            <span>Long-term chronicity ({{ s4_max | int }}%)</span>
+            <b class="mono">{{ s4_adj }} of {{ s4_max | int }}</b>
           </div>
-          <div class="b"><i style="width: {{ 100 if s4_adj > 0 else 0 }}%; background: var(--sv3-text);"></i></div>
+          <div class="b"><i style="width: {{ ((s4_adj / s4_max) * 100) | round(1) }}%; background: var(--sv3-text);"></i></div>
         </div>
       </div>
 

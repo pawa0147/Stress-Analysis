@@ -61,13 +61,12 @@
             <div class="account-dropdown-email">{{ session['user']['email'] }}</div>
           </div>
           <div class="account-dropdown-sep"></div>
-          <a href="{{ url_for('auth.account_page') }}" class="account-dropdown-item" role="menuitem">Account</a>
-          <a href="{{ url_for('auth.logout') }}" class="account-dropdown-item" role="menuitem">Sign out</a>
+          <button type="button" class="account-dropdown-item" id="open-logout-modal-btn" role="menuitem" style="width: 100%; background: none; border: 0; text-align: left; color: var(--sv3-text);">Sign out</button>
         </div>
       </div>
       {% else %}
       <div class="account-menu-wrap">
-        <a href="{{ url_for('auth.login_page') }}" class="btn btn-primary btn-sm">Sign in</a>
+        <a href="{{ url_for('auth.login_page', next=request.full_path.rstrip('?')) }}" class="btn btn-primary btn-sm">Sign in</a>
       </div>
       {% endif %}
     </div>
@@ -97,29 +96,69 @@
     {% block content %}{% endblock %}
   </main>
 
+  {% if session.get('user') %}
+  <div id="logout-modal" class="processing-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title">
+    <div class="processing-card" style="max-width: 420px; padding: 28px;">
+      <h2 id="logout-modal-title" style="font-size: 22px;">Sign out of MindCare?</h2>
+      <p class="muted" style="margin: 8px 0 22px; font-size: 15px;">
+        You will be signed out on this device and redirected to the home page.
+      </p>
+      <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" id="cancel-logout-btn">Cancel</button>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-primary btn-sm" style="background: var(--sv3-text); border-color: var(--sv3-text);">Sign out</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
   <script>
     (function () {
       const btn = document.getElementById("account-menu-btn");
       const dropdown = document.getElementById("account-dropdown");
       const backdrop = document.getElementById("account-dropdown-backdrop");
-      if (!btn || !dropdown || !backdrop) return;
+      const openLogoutBtn = document.getElementById("open-logout-modal-btn");
+      const logoutModal = document.getElementById("logout-modal");
+      const cancelLogoutBtn = document.getElementById("cancel-logout-btn");
 
       function closeMenu() {
+        if (!dropdown || !backdrop || !btn) return;
         dropdown.classList.add("hidden");
         backdrop.classList.add("hidden");
         btn.setAttribute("aria-expanded", "false");
       }
 
-      btn.addEventListener("click", () => {
-        const willOpen = dropdown.classList.contains("hidden");
-        dropdown.classList.toggle("hidden", !willOpen);
-        backdrop.classList.toggle("hidden", !willOpen);
-        btn.setAttribute("aria-expanded", String(willOpen));
-      });
+      if (btn && dropdown && backdrop) {
+        btn.addEventListener("click", () => {
+          const willOpen = dropdown.classList.contains("hidden");
+          dropdown.classList.toggle("hidden", !willOpen);
+          backdrop.classList.toggle("hidden", !willOpen);
+          btn.setAttribute("aria-expanded", String(willOpen));
+        });
+        backdrop.addEventListener("click", closeMenu);
+      }
 
-      backdrop.addEventListener("click", closeMenu);
+      if (openLogoutBtn && logoutModal) {
+        openLogoutBtn.addEventListener("click", () => {
+          closeMenu();
+          logoutModal.classList.remove("hidden");
+        });
+      }
+
+      if (cancelLogoutBtn && logoutModal) {
+        cancelLogoutBtn.addEventListener("click", () => logoutModal.classList.add("hidden"));
+      }
+
+      if (logoutModal) {
+        logoutModal.addEventListener("click", (e) => {
+          if (e.target === logoutModal) logoutModal.classList.add("hidden");
+        });
+      }
+
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeMenu();
+        if (e.key === "Escape") {
+          closeMenu();
+          if (logoutModal) logoutModal.classList.add("hidden");
+        }
       });
     })();
   </script>
